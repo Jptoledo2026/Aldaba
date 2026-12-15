@@ -31,6 +31,7 @@ def solicitar_categoria(categoria):
         else:
             print("Debe ingresar S para si o N para No")
 
+
 def seleccionar_categorias():
     while True:
         mayusculas = solicitar_categoria("mayúsculas")
@@ -55,25 +56,15 @@ def seleccionar_categorias():
         else:
             return mayusculas, minusculas, numeros, simbolos
 
-# Programa principal
-mostrar_bienvenida()
 
-# Ciclo principal de configuracion
-while True:
-    # Solicitar la longitud de la contraseña
-    longitud = solicitar_longitud()
-    print(f"longitud seleccionada:{longitud}")
-  
-  # Seleccion de tipos de caracteres
-    mayusculas, minusculas, numeros, simbolos = seleccionar_categorias()
-      
-    # Definicion de caracteres disponibles
+def construir_caracteres(mayusculas, minusculas, numeros, simbolos):
     letras_mayusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     letras_minusculas = "abcdefghijklmnopqrstuvwxyz"
     digitos = "0123456789"
     caracteres_especiales = "!@#$%&"
-    # Construccion del conjunto de caracteres
+
     caracteres = ""
+
     if mayusculas == "S":
         caracteres += letras_mayusculas
 
@@ -85,35 +76,89 @@ while True:
 
     if simbolos == "S":
         caracteres += caracteres_especiales
+
+    return (
+        caracteres,
+        letras_mayusculas,
+        letras_minusculas,
+        digitos,
+        caracteres_especiales,
+    )
+
+
+def generar_contrasena(
+    longitud,
+    mayusculas,
+    minusculas,
+    numeros,
+    simbolos,
+    caracteres,
+    letras_mayusculas,
+    letras_minusculas,
+    digitos,
+    caracteres_especiales,
+):
+    contrasena = ""
+    if mayusculas == "S":
+        caracter = secrets.choice(letras_mayusculas)
+        contrasena += caracter
+
+    if minusculas == "S":
+        caracter = secrets.choice(letras_minusculas)
+        contrasena += caracter
+
+    if numeros == "S":
+        caracter = secrets.choice(digitos)
+        contrasena += caracter
+
+    if simbolos == "S":
+        caracter = secrets.choice(caracteres_especiales)
+        contrasena += caracter
+
+    restantes = longitud - len(contrasena)
+
+    for i in range(restantes):
+        caracter = secrets.choice(caracteres)
+        contrasena += caracter
+
+    lista_contrasena = list(contrasena)
+    secrets.SystemRandom().shuffle(lista_contrasena)
+    contrasena = "".join(lista_contrasena)
+
+    return contrasena
+
+
+# Programa principal
+mostrar_bienvenida()
+
+# Ciclo principal de configuracion
+while True:
+    # Solicitar la longitud de la contraseña
+    longitud = solicitar_longitud()
+    print(f"longitud seleccionada:{longitud}")
+
+    # Seleccion de tipos de caracteres
+    mayusculas, minusculas, numeros, simbolos = seleccionar_categorias()
+
+    # Definicion de caracteres disponibles
+    caracteres, letras_mayusculas, letras_minusculas, digitos, caracteres_especiales = (
+        construir_caracteres(mayusculas, minusculas, numeros, simbolos)
+    )
+
     while True:
-
         # Generacion de la contraseña
-        contrasena = ""
-        if mayusculas == "S":
-            caracter = secrets.choice(letras_mayusculas)
-            contrasena += caracter
-
-        if minusculas == "S":
-            caracter = secrets.choice(letras_minusculas)
-            contrasena += caracter
-
-        if numeros == "S":
-            caracter = secrets.choice(digitos)
-            contrasena += caracter
-
-        if simbolos == "S":
-            caracter = secrets.choice(caracteres_especiales)
-            contrasena += caracter
-
-        restantes = longitud - len(contrasena)
-
-        for i in range(restantes):
-            caracter = secrets.choice(caracteres)
-            contrasena += caracter
-        # Mezcla aleatoria de caracteres
-        lista_contrasena = list(contrasena)
-        secrets.SystemRandom().shuffle(lista_contrasena)
-        contrasena = "".join(lista_contrasena)
+        contrasena = generar_contrasena(
+            longitud,
+            mayusculas,
+            minusculas,
+            numeros,
+            simbolos,
+            caracteres,
+            letras_mayusculas,
+            letras_minusculas,
+            digitos,
+            caracteres_especiales,
+        )
         print(f"La contraseña generada es: {contrasena}")
         # Menu de opciones
         print("\n¿Qué desea hacer?")

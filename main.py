@@ -31,7 +31,6 @@ def solicitar_categoria(categoria):
         else:
             print("Debe ingresar S para si o N para No")
 
-
 def seleccionar_categorias():
     while True:
         mayusculas = solicitar_categoria("mayúsculas")
@@ -56,7 +55,6 @@ def seleccionar_categorias():
         else:
             return mayusculas, minusculas, numeros, simbolos
 
-
 # Programa principal
 mostrar_bienvenida()
 
@@ -65,10 +63,10 @@ while True:
     # Solicitar la longitud de la contraseña
     longitud = solicitar_longitud()
     print(f"longitud seleccionada:{longitud}")
-
-    # Seleccion de tipos de caracteres
+  
+  # Seleccion de tipos de caracteres
     mayusculas, minusculas, numeros, simbolos = seleccionar_categorias()
-
+      
     # Definicion de caracteres disponibles
     letras_mayusculas = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     letras_minusculas = "abcdefghijklmnopqrstuvwxyz"

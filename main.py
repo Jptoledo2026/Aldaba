@@ -128,6 +128,25 @@ def generar_contrasena(
     return contrasena
 
 
+def mostrar_menu():
+    print("\n¿Qué desea hacer?")
+    print("1. Generar otra contraseña")
+    print("2. Cambiar los parámetros")
+    print("3. Salir del generador")
+
+    while True:
+        try:
+            opcion = int(input("Ingrese una opción: "))
+
+            if opcion == 1 or opcion == 2 or opcion == 3:
+                return opcion
+            else:
+                print("La opción seleccionada no es correcta")
+
+        except ValueError:
+            print("Debe ingresar la opción correcta")
+
+
 # Programa principal
 mostrar_bienvenida()
 
@@ -160,21 +179,10 @@ while True:
             caracteres_especiales,
         )
         print(f"La contraseña generada es: {contrasena}")
-        # Menu de opciones
-        print("\n¿Qué desea hacer?")
-        print("1. Generar otra contraseña")
-        print("2. Cambiar los parámetros")
-        print("3. Salir del generador")
 
-        while True:
-            try:
-                opcion = int(input("Ingresa una opción: "))
-                if opcion == 1 or opcion == 2 or opcion == 3:
-                    break
-                else:
-                    print("La opcion seleccionada no es correcta")
-            except ValueError:
-                print("Debe ingresar la opción correcta")
+        # Menu de opciones
+        opcion = mostrar_menu()
+
         # Ejecucion de la opcion seleccionada
         if opcion == 1:
             continue

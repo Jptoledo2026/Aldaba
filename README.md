@@ -104,3 +104,36 @@ python main.py
 ```
 
 4. Seguir las instrucciones que aparecen en pantalla.
+
+## Roadmap de desarrollo
+
+| Versión | Funcionalidad principal | Estado |
+| --- | --- | --- |
+| 0.1 | Generador de contraseñas | Completado |
+| 0.2 | Gestión de credenciales (CRUD) | Pendiente |
+| 0.3 | Persistencia de datos con SQLite | Pendiente |
+| 0.4 | Desarrollo de la aplicación web | Pendiente |
+| 0.5 | Gestión de usuarios y autenticación | Pendiente |
+| 0.6 | Implementación de seguridad | Pendiente |
+| 0.7 | Funcionalidades complementarias | Pendiente |
+| 0.8 | Administración del sistema | Pendiente |
+| 0.9 | Pruebas integrales y optimización | Pendiente |
+| 1.0 | Primera versión de uso interno | Pendiente |
+
+## Autor
+
+**Juan Pablo Toledo**
+
+Proyecto personal de aprendizaje y desarrollo de software,
+orientado a la aplicación práctica de conocimientos de
+programación e ingeniería en inteligencia artificial.
+
+## Historial de versiones
+
+### Versión 0.1 - Diciembre de 2026
+
+- Desarrollo del generador de contraseñas.
+- Implementación de validaciones.
+- Incorporación del menú interactivo.
+- Refactorización del código en siete funciones.
+- Documentación inicial del proyecto.

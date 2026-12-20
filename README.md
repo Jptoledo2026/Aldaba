@@ -1,4 +1,55 @@
-# ALDABA
+# ALDABA- Versión 0.2
+## Novedades de la versión 0.2
+
+- Modularización del código fuente.
+- Incorporación del módulo de gestión de credenciales.
+- Implementación de las operaciones CRUD:
+  - Creación de credenciales.
+  - Consulta de credenciales.
+  - Edición de credenciales.
+  - Eliminación de credenciales.
+- Asignación automática de identificadores únicos durante la ejecución.
+- Visualización de contraseñas bajo solicitud del usuario.
+- Validación de campos obligatorios y opcionales.
+- Confirmación previa a la eliminación de credenciales.
+- Mejoramiento de la navegación entre menús.
+
+## Limitaciones de la versión 0.2
+
+- Almacenamiento temporal de credenciales en memoria.
+- Pérdida de la información al finalizar la ejecución.
+- Ausencia de una base de datos.
+- Ausencia de cifrado de las credenciales.
+- Ausencia de autenticación de usuarios.
+- Interfaz basada en consola.
+
+Esta versión tiene fines educativos y debe utilizarse
+exclusivamente con datos ficticios.## Novedades de la versión 0.2
+
+- Modularización del código fuente.
+- Incorporación del módulo de gestión de credenciales.
+- Implementación de las operaciones CRUD:
+  - Creación de credenciales.
+  - Consulta de credenciales.
+  - Edición de credenciales.
+  - Eliminación de credenciales.
+- Asignación automática de identificadores únicos durante la ejecución.
+- Visualización de contraseñas bajo solicitud del usuario.
+- Validación de campos obligatorios y opcionales.
+- Confirmación previa a la eliminación de credenciales.
+- Mejoramiento de la navegación entre menús.
+
+## Limitaciones de la versión 0.2
+
+- Almacenamiento temporal de credenciales en memoria.
+- Pérdida de la información al finalizar la ejecución.
+- Ausencia de una base de datos.
+- Ausencia de cifrado de las credenciales.
+- Ausencia de autenticación de usuarios.
+- Interfaz basada en consola.
+
+Esta versión tiene fines educativos y debe utilizarse
+exclusivamente con datos ficticios.
 
 ## Descripción del proyecto
 

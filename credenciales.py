@@ -1,7 +1,6 @@
 lista_credenciales = []
 siguiente_id = 1
 
-
 def mostrar_menu_credenciales():
     print("\nGESTIÓN DE CREDENCIALES")
     print("1. Crear credencial")
@@ -83,35 +82,96 @@ def crear_credencial():
     siguiente_id += 1
     print("Credencial registrada correctamente.")
 
-
-def mostrar_detalle_credencial(credencial):
-    print("\nDETALLE DE LA CREDENCIAL")
+def editar_credencial(credencial):
+    print("\nEDITAR CREDENCIAL")
     print("==============================")
-    print(f"ID: {credencial['id']}")
-    print(f"Titular: {credencial['Titular']}")
-    print(f"Institución: {credencial['Institución']}")
-    print(f"Usuario: {credencial['Usuario']}")
-    print("Contraseña: ********")
-    print(f"Categoría: {credencial['Categoría']}")
-    print(f"Sitio web: {credencial['Sitio web']}")
-    print(f"Observaciones: {credencial['Observaciones']}")
-    print("==============================")
-    print("1. Mostrar contraseña")
-    print("2. Editar credencial")
-    print("3. Eliminar credencial")
-    print("4. Volver al listado")
+    print("1. Modificar titular")
+    print("2. Modificar institución")
+    print("3. Modificar usuario")
+    print("4. Modificar contraseña")
+    print("5. Modificar categoría")
+    print("6. Modificar sitio web")
+    print("7. Modificar observaciones")
+    print("8. Volver al detalle")
 
     while True:
+        try:
+            opcion = int(input("Ingrese una opción: "))
+            if opcion == 1:
+                credencial["Titular"] = solicitar_campo_obligatorio("titular")
+                print("Titular actualizado correctamente.")
+            elif opcion == 2:
+                credencial["Institución"] = solicitar_campo_obligatorio("institución")
+                print("Institución actualizada correctamente.")
+            elif opcion == 3:
+                credencial["Usuario"] = input("Ingrese el nuevo usuario (opcional): ").strip()
+                print("Usuario actualizado correctamente.")
+            elif opcion == 4:
+                credencial["Contraseña"] = solicitar_contrasena()
+                print("Contraseña actualizada correctamente.")
+            elif opcion == 5:
+                credencial["Categoría"] = input("Ingrese la nueva categoría (opcional): ").strip()
+                print("Categoría actualizada correctamente.")
+            elif opcion == 6:
+                credencial["Sitio web"] = input("Ingrese el nuevo sitio web (opcional): ").strip()
+                print("Sitio web actualizado correctamente.")
+            elif opcion == 7:
+                credencial["Observaciones"] = input("Ingrese las nuevas observaciones (opcional): ").strip()
+                print("Observaciones actualizadas correctamente.")
+            elif opcion == 8:
+                return
+            else:
+                print("La opción seleccionada no es correcta")
+        except ValueError:
+            print("Debe ingresar un número entero")
+
+def eliminar_credencial(credencial):
+    print("\nELIMINAR CREDENCIAL")
+    print("==============================")
+    print(f"Titular: {credencial['Titular']}")
+    print(f"Institución: {credencial['Institución']}")
+
+    while True:
+        confirmacion=input("¿Está seguro de eliminar esta credencial? (S/N): ").strip().upper()
+
+        if confirmacion == "S":
+            lista_credenciales.remove(credencial)
+            print("Credencial eliminada correctamente.")
+            return True
+        elif confirmacion == "N":
+            return False
+        else:
+             print("Debe ingresar S o N.")   
+        
+def mostrar_detalle_credencial(credencial):
+    while True:
+        print("\nDETALLE DE LA CREDENCIAL")
+        print("==============================")
+        print(f"ID: {credencial['id']}")
+        print(f"Titular: {credencial['Titular']}")
+        print(f"Institución: {credencial['Institución']}")
+        print(f"Usuario: {credencial['Usuario']}")
+        print("Contraseña: ********")
+        print(f"Categoría: {credencial['Categoría']}")
+        print(f"Sitio web: {credencial['Sitio web']}")
+        print(f"Observaciones: {credencial['Observaciones']}")
+        print("==============================")
+        print("1. Mostrar contraseña")
+        print("2. Editar credencial")
+        print("3. Eliminar credencial")
+        print("4. Volver al listado")
+
         try:
             opcion = int(input("Ingrese una opción: "))
             if opcion == 1:
                 print(f"Contraseña: {credencial['Contraseña']}")
 
             elif opcion == 2:
-                print("Editar credencial")
+                editar_credencial(credencial)
 
             elif opcion == 3:
-                print("Eliminar credencial")
+                if eliminar_credencial(credencial):
+                    return
 
             elif opcion == 4:
                 return
@@ -124,35 +184,42 @@ def mostrar_detalle_credencial(credencial):
 
 
 def consultar_credenciales():
-    print("\nCREDENCIALES REGISTRADAS")
-
-    if len(lista_credenciales) == 0:
-        print("No existen credenciales registradas")
-        return
-
-    for credencial in lista_credenciales:
-        print(f"\nID: {credencial['id']}")
-        print(f"Titular: {credencial['Titular']}")
-        print(f"Institución: {credencial['Institución']}")
-        print(f"Usuario: {credencial['Usuario']}")
-
-    print("\nIngrese el ID de la credencial que desea consultar.")
-    print("Ingrese 0 para regresar al menú anterior.")
-
     while True:
-        try:
-            id_seleccionado = int(input("Seleccione un ID: "))
+        print("\nCREDENCIALES REGISTRADAS")
 
-            if id_seleccionado == 0:
-                return
-            for credencial in lista_credenciales:
-                if credencial["id"] == id_seleccionado:
-                    mostrar_detalle_credencial(credencial)
+        if len(lista_credenciales) == 0:
+            print("No existen credenciales registradas")
+            return
+
+        for credencial in lista_credenciales:
+            print(f"\nID: {credencial['id']}")
+            print(f"Titular: {credencial['Titular']}")
+            print(f"Institución: {credencial['Institución']}")
+            print(f"Usuario: {credencial['Usuario']}")
+
+        print("\nIngrese el ID de la credencial que desea consultar.")
+        print("Ingrese 0 para regresar al menú anterior.")
+
+        while True:
+            try:
+                id_seleccionado = int(input("Seleccione un ID: "))
+
+                if id_seleccionado == 0:
                     return
-            print("No existe una credencial con el ID ingresado.")
+                encontrada = False
+                for credencial in lista_credenciales:
+                    if credencial["id"] == id_seleccionado:
+                        encontrada = True
+                        mostrar_detalle_credencial(credencial)
+                        break
+                
+                if encontrada:
+                    break
+                else:
+                    print("No existe una credencial con el ID ingresado.")
 
-        except ValueError:
-            print("Debe ingresar un número entero")
+            except ValueError:
+                print("Debe ingresar un número entero")
 
 
 def ejecutar_credenciales():

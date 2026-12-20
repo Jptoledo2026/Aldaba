@@ -1,5 +1,5 @@
-# ALDABA - Version 0.1
-# Generador de contraseñas
+# ALDABA - Version 0.2
+# Generador de contraseñas y gestor de credenciales
 import generador
 import credenciales
 
@@ -7,9 +7,9 @@ import credenciales
 def mostrar_bienvenida():
     print("==============================")
     print("           ALDABA")
-    print("         Version 0.1")
-    print("  Generador de contraseñas")
-    print("==============================")
+    print("         Version 0.2")
+    print("Generador y gestor de credenciales")
+    print("=======================================")
 
 
 def mostrar_menu_principal():

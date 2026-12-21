@@ -1,3 +1,8 @@
 # Archivos temporales de Python
 __pycache__/
 *.pyc
+# Bases de datos SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

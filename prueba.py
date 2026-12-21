@@ -1,12 +1,7 @@
-def calcular(numero1, numero2):
-    suma = numero1 + numero2
-    resta = numero1 - numero2
-    multiplicacion = numero1 * numero2
-    return suma, resta, multiplicacion
+import base_datos
 
+base_datos.actualizar_titular(1, "Carlos")
 
-a, b, c = calcular(10, 5)
+credencial = base_datos.consultar_credencial(1)
 
-print(a)
-print(b)
-print(c)
+print(credencial)

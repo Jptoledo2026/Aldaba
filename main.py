@@ -1,13 +1,15 @@
-# ALDABA - Version 0.2
-# Generador de contraseñas y gestor de credenciales
+# ALDABA - Version 0.3
+# Generador de contraseñas y gestor de credenciales con SQLite
+
 import generador
 import credenciales
+import base_datos
 
 
 def mostrar_bienvenida():
     print("==============================")
     print("           ALDABA")
-    print("         Version 0.2")
+    print("         Version 0.3")
     print("Generador y gestor de credenciales")
     print("=======================================")
 
@@ -31,6 +33,8 @@ def mostrar_menu_principal():
 
 
 # Programa principal
+base_datos.crear_tabla_credenciales()
+
 mostrar_bienvenida()
 
 while True:

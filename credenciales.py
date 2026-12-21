@@ -1,5 +1,5 @@
-lista_credenciales = []
-siguiente_id = 1
+import base_datos
+
 
 def mostrar_menu_credenciales():
     print("\nGESTIÓN DE CREDENCIALES")
@@ -58,7 +58,6 @@ def solicitar_contrasena():
 
 
 def crear_credencial():
-    global siguiente_id
     print("\nCREAR CREDENCIAL")
     titular = solicitar_campo_obligatorio("titular")
     institucion = solicitar_campo_obligatorio("institución")
@@ -68,21 +67,16 @@ def crear_credencial():
     sitio_web = input("Ingrese el sitio web (opcional): ").strip()
     observaciones = input("Ingrese observaciones (opcional): ").strip()
 
-    credencial = {
-        "id": siguiente_id,
-        "Titular": titular,
-        "Institución": institucion,
-        "Usuario": usuario,
-        "Contraseña": contrasena,
-        "Categoría": categoria,
-        "Sitio web": sitio_web,
-        "Observaciones": observaciones,
-    }
-    lista_credenciales.append(credencial)
-    siguiente_id += 1
+    base_datos.insertar_credencial(
+        titular, institucion, usuario, contrasena, categoria, sitio_web, observaciones
+    )
+
     print("Credencial registrada correctamente.")
 
+
 def editar_credencial(credencial):
+    id_credencial = credencial[0]
+
     print("\nEDITAR CREDENCIAL")
     print("==============================")
     print("1. Modificar titular")
@@ -98,26 +92,48 @@ def editar_credencial(credencial):
         try:
             opcion = int(input("Ingrese una opción: "))
             if opcion == 1:
-                credencial["Titular"] = solicitar_campo_obligatorio("titular")
+                titular = solicitar_campo_obligatorio("titular")
+                base_datos.actualizar_credencial(id_credencial, "titular", titular)
                 print("Titular actualizado correctamente.")
+
             elif opcion == 2:
-                credencial["Institución"] = solicitar_campo_obligatorio("institución")
+                institucion = solicitar_campo_obligatorio("institución")
+                base_datos.actualizar_credencial(
+                    id_credencial, "institucion", institucion
+                )
                 print("Institución actualizada correctamente.")
+
             elif opcion == 3:
-                credencial["Usuario"] = input("Ingrese el nuevo usuario (opcional): ").strip()
+                usuario = input("Ingrese el nuevo usuario (opcional): ").strip()
+                base_datos.actualizar_credencial(id_credencial, "usuario", usuario)
                 print("Usuario actualizado correctamente.")
+
             elif opcion == 4:
-                credencial["Contraseña"] = solicitar_contrasena()
+                contrasena = solicitar_contrasena()
+                base_datos.actualizar_credencial(
+                    id_credencial, "contrasena", contrasena
+                )
                 print("Contraseña actualizada correctamente.")
+
             elif opcion == 5:
-                credencial["Categoría"] = input("Ingrese la nueva categoría (opcional): ").strip()
+                categoria = input("Ingrese la nueva categoría (opcional): ").strip()
+                base_datos.actualizar_credencial(id_credencial, "categoria", categoria)
                 print("Categoría actualizada correctamente.")
+
             elif opcion == 6:
-                credencial["Sitio web"] = input("Ingrese el nuevo sitio web (opcional): ").strip()
+                sitio_web = input("Ingrese el nuevo sitio web (opcional): ").strip()
+                base_datos.actualizar_credencial(id_credencial, "sitio_web", sitio_web)
                 print("Sitio web actualizado correctamente.")
+
             elif opcion == 7:
-                credencial["Observaciones"] = input("Ingrese las nuevas observaciones (opcional): ").strip()
+                observaciones = input(
+                    "Ingrese las nuevas observaciones (opcional): "
+                ).strip()
+                base_datos.actualizar_credencial(
+                    id_credencial, "observaciones", observaciones
+                )
                 print("Observaciones actualizadas correctamente.")
+
             elif opcion == 8:
                 return
             else:
@@ -125,36 +141,41 @@ def editar_credencial(credencial):
         except ValueError:
             print("Debe ingresar un número entero")
 
+
 def eliminar_credencial(credencial):
+    id_credencial = credencial[0]
     print("\nELIMINAR CREDENCIAL")
     print("==============================")
-    print(f"Titular: {credencial['Titular']}")
-    print(f"Institución: {credencial['Institución']}")
+    print(f"Titular: {credencial[1]}")
+    print(f"Institución: {credencial[2]}")
 
     while True:
-        confirmacion=input("¿Está seguro de eliminar esta credencial? (S/N): ").strip().upper()
+        confirmacion = (
+            input("¿Está seguro de eliminar esta credencial? (S/N): ").strip().upper()
+        )
 
         if confirmacion == "S":
-            lista_credenciales.remove(credencial)
+            base_datos.eliminar_credencial(id_credencial)
             print("Credencial eliminada correctamente.")
             return True
         elif confirmacion == "N":
             return False
         else:
-             print("Debe ingresar S o N.")   
-        
+            print("Debe ingresar S o N.")
+
+
 def mostrar_detalle_credencial(credencial):
     while True:
         print("\nDETALLE DE LA CREDENCIAL")
         print("==============================")
-        print(f"ID: {credencial['id']}")
-        print(f"Titular: {credencial['Titular']}")
-        print(f"Institución: {credencial['Institución']}")
-        print(f"Usuario: {credencial['Usuario']}")
+        print(f"ID: {credencial[0]}")
+        print(f"Titular: {credencial[1]}")
+        print(f"Institución: {credencial[2]}")
+        print(f"Usuario: {credencial[3]}")
         print("Contraseña: ********")
-        print(f"Categoría: {credencial['Categoría']}")
-        print(f"Sitio web: {credencial['Sitio web']}")
-        print(f"Observaciones: {credencial['Observaciones']}")
+        print(f"Categoría: {credencial[5]}")
+        print(f"Sitio web: {credencial[6]}")
+        print(f"Observaciones: {credencial[7]}")
         print("==============================")
         print("1. Mostrar contraseña")
         print("2. Editar credencial")
@@ -163,11 +184,14 @@ def mostrar_detalle_credencial(credencial):
 
         try:
             opcion = int(input("Ingrese una opción: "))
+
             if opcion == 1:
-                print(f"Contraseña: {credencial['Contraseña']}")
+                print(f"Contraseña: {credencial[4]}")
+                input("Presione Enter para continuar...")
 
             elif opcion == 2:
                 editar_credencial(credencial)
+                credencial = base_datos.consultar_credencial(credencial[0])
 
             elif opcion == 3:
                 if eliminar_credencial(credencial):
@@ -187,15 +211,17 @@ def consultar_credenciales():
     while True:
         print("\nCREDENCIALES REGISTRADAS")
 
+        lista_credenciales = base_datos.consultar_credenciales()
+
         if len(lista_credenciales) == 0:
             print("No existen credenciales registradas")
             return
 
         for credencial in lista_credenciales:
-            print(f"\nID: {credencial['id']}")
-            print(f"Titular: {credencial['Titular']}")
-            print(f"Institución: {credencial['Institución']}")
-            print(f"Usuario: {credencial['Usuario']}")
+            print(f"\nID: {credencial[0]}")
+            print(f"Titular: {credencial[1]}")
+            print(f"Institución: {credencial[2]}")
+            print(f"Usuario: {credencial[3]}")
 
         print("\nIngrese el ID de la credencial que desea consultar.")
         print("Ingrese 0 para regresar al menú anterior.")
@@ -206,14 +232,11 @@ def consultar_credenciales():
 
                 if id_seleccionado == 0:
                     return
-                encontrada = False
-                for credencial in lista_credenciales:
-                    if credencial["id"] == id_seleccionado:
-                        encontrada = True
-                        mostrar_detalle_credencial(credencial)
-                        break
-                
-                if encontrada:
+
+                credencial = base_datos.consultar_credencial(id_seleccionado)
+
+                if credencial is not None:
+                    mostrar_detalle_credencial(credencial)
                     break
                 else:
                     print("No existe una credencial con el ID ingresado.")

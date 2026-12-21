@@ -1,7 +1,11 @@
+# ALDABA - Archivo de pruebas
+# Prueba de conexión a la base de datos
+
 import base_datos
 
-base_datos.actualizar_titular(1, "Carlos")
+conexion = base_datos.conectar_base_datos()
 
-credencial = base_datos.consultar_credencial(1)
+print("Conexión establecida correctamente.")
+print("Ruta:", base_datos.RUTA_BASE_DATOS)
 
-print(credencial)
+conexion.close()

@@ -1,4 +1,21 @@
-# ALDABA- Versión 0.2
+# ALDABA- Versión 0.3
+## Novedades de la versión 0.3
+
+- Incorporación de SQLite como motor de base de datos.
+- Creación del módulo `base_datos.py` para gestionar la persistencia de información.
+- Creación automática de la base de datos y de la tabla de credenciales.
+- Almacenamiento persistente de credenciales.
+- Generación automática de identificadores únicos y autoincrementales.
+- Implementación de operaciones CRUD mediante sentencias SQL:
+  - **CREATE:** registro de nuevas credenciales.
+  - **READ:** consulta general e individual de credenciales.
+  - **UPDATE:** modificación de credenciales existentes.
+  - **DELETE:** eliminación de credenciales.
+- Utilización de consultas parametrizadas y validación de los campos modificables.
+- Optimización de las consultas del listado general.
+- Gestión de rutas absolutas mediante la biblioteca `pathlib`.
+- Exclusión de la base de datos y archivos temporales del seguimiento de Git mediante `.gitignore`.
+- Pruebas de integración, navegación y persistencia de información.
 ## Novedades de la versión 0.2
 
 - Modularización del código fuente.
@@ -14,30 +31,17 @@
 - Confirmación previa a la eliminación de credenciales.
 - Mejoramiento de la navegación entre menús.
 
-## Limitaciones de la versión 0.2
+- ## Limitaciones de la versión actual
 
-- Almacenamiento temporal de credenciales en memoria.
-- Pérdida de la información al finalizar la ejecución.
-- Ausencia de una base de datos.
-- Ausencia de cifrado de las credenciales.
-- Ausencia de autenticación de usuarios.
-- Interfaz basada en consola.
+- Interfaz de usuario basada en consola.
+- Ausencia de autenticación y gestión de usuarios.
+- Almacenamiento de contraseñas sin cifrado.
+- Ausencia de mecanismos de recuperación de cuentas.
+- Base de datos local, sin sincronización entre dispositivos.
+- Manejo de excepciones de base de datos pendiente de implementación.
+- Ausencia de mecanismos automatizados de respaldo y recuperación de información.
 
-Esta versión tiene fines educativos y debe utilizarse
-exclusivamente con datos ficticios.## Novedades de la versión 0.2
-
-- Modularización del código fuente.
-- Incorporación del módulo de gestión de credenciales.
-- Implementación de las operaciones CRUD:
-  - Creación de credenciales.
-  - Consulta de credenciales.
-  - Edición de credenciales.
-  - Eliminación de credenciales.
-- Asignación automática de identificadores únicos durante la ejecución.
-- Visualización de contraseñas bajo solicitud del usuario.
-- Validación de campos obligatorios y opcionales.
-- Confirmación previa a la eliminación de credenciales.
-- Mejoramiento de la navegación entre menús.
+Esta versión tiene fines educativos y de desarrollo. No debe utilizarse para almacenar credenciales reales hasta implementar y validar los mecanismos de seguridad correspondientes.
 
 ## Limitaciones de la versión 0.2
 

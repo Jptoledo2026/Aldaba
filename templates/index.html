@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}Aldaba - Inicio{% endblock %}
+
+{% block contenido %}
+
+<h1>Bienvenido a Aldaba</h1>
+<p>Generador y gestor de contraseñas</p>
+
+<section class="tarjetas">
+
+    <div class="tarjeta">
+        <h2>Generador de contraseñas</h2>
+        <p>Crea contraseñas personalizadas.</p>
+        <a href="{{ url_for('generador') }}" class="boton">
+            Generar contraseña
+        </a>
+    </div>
+
+    <div class="tarjeta">
+        <h2>Gestión de credenciales</h2>
+        <p>Organiza y administra tus credenciales.</p>
+        <a href="{{ url_for('credenciales') }}" class="boton">
+            Administrar credenciales
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -6,3 +6,6 @@ __pycache__/
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Entorno virtual de Python
+.venv/

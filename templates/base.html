@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block titulo %}Aldaba{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <header class="encabezado">
+        <div class="marca">ALDABA</div>
+        <div class="version-app">Versión 0.4</div>
+    </header>
+
+    <div class="estructura">
+
+        <nav class="menu-lateral">
+
+            <a href="{{ url_for('inicio') }}" class="{% if request.endpoint == 'inicio' %}activo{% endif %}">
+                Inicio
+            </a>
+
+            <a href="{{ url_for('generador') }}" class="{% if request.endpoint == 'generador' %}activo{% endif %}">
+                Generador
+            </a>
+
+            <a href="{{ url_for('credenciales') }}"
+                class="{% if request.endpoint == 'credenciales' %}activo{% endif %}">
+                Credenciales
+            </a>
+
+        </nav>
+
+        <main class="contenido-principal">
+
+            {% block contenido %}
+
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>

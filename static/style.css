@@ -325,3 +325,237 @@ button.boton {
 #mensaje-copia.error {
     color: #b91c1c;
 }
+
+/* Formulario de nueva credencial */
+
+.panel-credencial {
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 800px;
+    margin-top: 30px;
+}
+
+.panel-credencial form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel-credencial h2 {
+    color: #1e3a5f;
+    font-size: 20px;
+    margin: 0;
+}
+
+.fila-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+#boton-visualizar,
+#boton-generar {
+    background-color: white;
+    color: #1e3a5f;
+    border: 1px solid #1e3a5f;
+    border-radius: 6px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#boton-visualizar:hover,
+#boton-generar:hover {
+    background-color: #e2e8f0;
+}
+
+#boton-visualizar:active,
+#boton-generar:active {
+    background-color: #cbd5e1;
+}
+
+/* Campo de observaciones */
+
+.panel-credencial textarea {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+/* Texto de campos obligatorios */
+
+.campos-obligatorios {
+    font-size: 13px;
+    text-align: left;
+    margin: 0;
+}
+
+/* Acciones del formulario */
+
+.acciones-formulario {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+}
+
+.boton-cancelar {
+    background-color: white;
+    color: #1e3a5f;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.boton-cancelar:hover {
+    background-color: #e2e8f0;
+}
+
+.boton-cancelar:active {
+    background-color: #cbd5e1;
+}
+
+/* Separación de las secciones del formulario */
+
+.panel-credencial h2:not(:first-of-type) {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+    margin-top: 5px;
+}
+
+/* VENTANA MODAL DEL GENERADOR */
+
+#modal-generador {
+    width: 500px;
+    max-width: calc(100% - 40px);
+    max-height: 90vh;
+    box-sizing: border-box;
+    padding: 25px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+}
+
+#modal-generador::backdrop {
+    background-color: rgba(20, 40, 63, 0.6);
+}
+
+.encabezado-modal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.encabezado-modal h2 {
+    color: #1e3a5f;
+    font-size: 20px;
+    margin: 0;
+}
+
+#cerrar-modal-generador {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#cerrar-modal-generador:hover {
+    color: #1e3a5f;
+}
+
+.contenido-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.acciones-modal {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+/* RESULTADO DEL GENERADOR MODAL */
+
+#resultado-modal {
+    background-color: #f0f4f8;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+#resultado-modal label {
+    display: block;
+    color: #1e3a5f;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+#contrasena-modal {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #1e3a5f;
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+}
+
+#mensaje-copia-modal {
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+#mensaje-copia-modal:empty {
+    display: none;
+}
+
+#error-modal {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 14px;
+}
+
+#usar-contrasena-modal:disabled {
+    background-color: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+#cancelar-modal {
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#generar-modal:disabled {
+    background-color: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+}

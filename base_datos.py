@@ -31,32 +31,40 @@ def crear_tabla_credenciales():
     conexion.close()
 
 
-def insertar_credencial(
-    titular, institucion, usuario, contrasena, categoria, sitio_web, observaciones
-):
+def insertar_credencial(titular, institucion, usuario, contrasena, categoria, sitio_web, observaciones):
+
     conexion = conectar_base_datos()
-    cursor = conexion.cursor()
-    cursor.execute(
-        """
-        INSERT INTO credenciales (
-            titular, institucion, usuario, contrasena,
-            categoria, sitio_web, observaciones
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    """,
-        (
+
+    try:
+
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+            INSERT INTO credenciales (
+                titular,
+                institucion,
+                usuario,
+                contrasena,
+                categoria,
+                sitio_web,
+                observaciones
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
             titular,
             institucion,
             usuario,
             contrasena,
             categoria,
             sitio_web,
-            observaciones,
-        ),
-    )
+            observaciones
+        ))
 
-    conexion.commit()
-    conexion.close()
+        conexion.commit()
+
+    finally:
+
+        conexion.close()
 
 
 def consultar_credenciales():

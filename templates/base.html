@@ -25,10 +25,7 @@
                 Generador
             </a>
 
-            <a href="{{ url_for('credenciales') }}"
-                class="{% if request.endpoint == 'credenciales' %}activo{% endif %}">
-                Credenciales
-            </a>
+            <a href="{{ url_for('credenciales') }}" class="{% if request.endpoint in ('credenciales', 'nueva_credencial') %}activo{% endif %}">Credenciales</a> 
 
         </nav>
 

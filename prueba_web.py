@@ -1,153 +1,772 @@
+import tempfile
+import sqlite3
+from pathlib import Path
+from unittest.mock import patch
+
+import base_datos
 from app import app
 
-cliente = app.test_client()
 
-respuesta = cliente.get("/generador")
 
-print(respuesta.status_code)
+def ejecutar_pruebas():
 
-datos = {
-    "longitud": "12",
-    "mayusculas": "S",
-    "minusculas": "N",
-    "numeros": "S",
-    "simbolos": "N",
-}
 
-respuesta = cliente.post("/generador", data=datos)
+    cliente = app.test_client()
 
-print(respuesta.status_code)
+    respuesta = cliente.get("/generador")
 
-contenido = respuesta.get_data(as_text=True)
+    print(respuesta.status_code)
 
-assert respuesta.status_code == 200, "Error en la respuesta HTTP"
+    datos = {
+        "longitud": "12",
+        "mayusculas": "S",
+        "minusculas": "N",
+        "numeros": "S",
+        "simbolos": "N",
+    }
 
-assert 'id="contrasena-generada"' in contenido, "No se generó la contraseña"
+    respuesta = cliente.post("/generador", data=datos)
 
-print("Prueba POST superada correctamente.")
+    print(respuesta.status_code)
 
-datos["longitud"] = "3"
+    contenido = respuesta.get_data(as_text=True)
 
-respuesta = cliente.post("/generador", data=datos)
+    assert respuesta.status_code == 200, "Error en la respuesta HTTP"
 
-contenido = respuesta.get_data(as_text=True)
+    assert 'id="contrasena-generada"' in contenido, "No se generó la contraseña"
 
-assert "La longitud debe estar entre 4 y 16 caracteres." in contenido
+    print("Prueba POST superada correctamente.")
 
-assert 'id="contrasena-generada"' not in contenido
+    datos["longitud"] = "3"
 
-print("Prueba de longitud mínima superada.")
+    respuesta = cliente.post("/generador", data=datos)
 
-datos["longitud"] = "17"
+    contenido = respuesta.get_data(as_text=True)
 
-respuesta = cliente.post("/generador", data=datos)
+    assert "La longitud debe estar entre 4 y 16 caracteres." in contenido
 
-contenido = respuesta.get_data(as_text=True)
+    assert 'id="contrasena-generada"' not in contenido
 
-assert "La longitud debe estar entre 4 y 16 caracteres." in contenido
+    print("Prueba de longitud mínima superada.")
 
-assert 'id="contrasena-generada"' not in contenido
+    datos["longitud"] = "17"
 
-print("Prueba de longitud máxima superada.")
+    respuesta = cliente.post("/generador", data=datos)
 
-datos["longitud"] = "abc"
+    contenido = respuesta.get_data(as_text=True)
 
-respuesta = cliente.post("/generador", data=datos)
+    assert "La longitud debe estar entre 4 y 16 caracteres." in contenido
 
-contenido = respuesta.get_data(as_text=True)
+    assert 'id="contrasena-generada"' not in contenido
 
-assert "Debe ingresar un número entero." in contenido
+    print("Prueba de longitud máxima superada.")
 
-assert 'id="contrasena-generada"' not in contenido
+    datos["longitud"] = "abc"
 
-print("Prueba de valor no numérico superada.")
+    respuesta = cliente.post("/generador", data=datos)
 
-datos["longitud"] = "12"
-datos["mayusculas"] = "N"
-datos["minusculas"] = "N"
-datos["numeros"] = "N"
-datos["simbolos"] = "N"
+    contenido = respuesta.get_data(as_text=True)
 
-respuesta = cliente.post("/generador", data=datos)
+    assert "Debe ingresar un número entero." in contenido
 
-contenido = respuesta.get_data(as_text=True)
+    assert 'id="contrasena-generada"' not in contenido
 
-assert "Debe seleccionar al menos un tipo de carácter." in contenido
+    print("Prueba de valor no numérico superada.")
 
-assert 'id="contrasena-generada"' not in contenido
+    datos["longitud"] = "12"
+    datos["mayusculas"] = "N"
+    datos["minusculas"] = "N"
+    datos["numeros"] = "N"
+    datos["simbolos"] = "N"
 
-print("Prueba sin categorías superada.")
+    respuesta = cliente.post("/generador", data=datos)
 
-datos["mayusculas"] = "X"
+    contenido = respuesta.get_data(as_text=True)
 
-respuesta = cliente.post("/generador", data=datos)
+    assert "Debe seleccionar al menos un tipo de carácter." in contenido
 
-contenido = respuesta.get_data(as_text=True)
+    assert 'id="contrasena-generada"' not in contenido
 
-assert "Los tipos de caracteres seleccionados no son válidos." in contenido
+    print("Prueba sin categorías superada.")
 
-assert 'id="contrasena-generada"' not in contenido
+    datos["mayusculas"] = "X"
 
-print("Prueba de categoría inválida superada.")
+    respuesta = cliente.post("/generador", data=datos)
 
-datos = {
-    "longitud": "3",
-    "mayusculas": "S",
-    "minusculas": "N",
-    "numeros": "S",
-    "simbolos": "N",
-}
+    contenido = respuesta.get_data(as_text=True)
 
-respuesta = cliente.post("/generador", data=datos)
+    assert "Los tipos de caracteres seleccionados no son válidos." in contenido
 
-contenido = respuesta.get_data(as_text=True)
+    assert 'id="contrasena-generada"' not in contenido
 
-assert "La longitud debe estar entre 4 y 16 caracteres." in contenido
+    print("Prueba de categoría inválida superada.")
 
-assert 'value="3"' in contenido
+    datos = {
+        "longitud": "3",
+        "mayusculas": "S",
+        "minusculas": "N",
+        "numeros": "S",
+        "simbolos": "N",
+    }
 
-assert 'id="contrasena-generada"' not in contenido
+    respuesta = cliente.post("/generador", data=datos)
 
-assert contenido.count("checked") == 2
+    contenido = respuesta.get_data(as_text=True)
 
-print("Prueba de conservación de parámetros superada.")
+    assert "La longitud debe estar entre 4 y 16 caracteres." in contenido
 
-datos = {
-    "longitud": "12",
-    "mayusculas": "S",
-    "minusculas": "N",
-    "numeros": "S",
-    "simbolos": "N",
-}
+    assert 'value="3"' in contenido
 
-respuesta = cliente.post("/generador", data=datos)
+    assert 'id="contrasena-generada"' not in contenido
 
-contenido = respuesta.get_data(as_text=True)
+    assert contenido.count("checked") == 2
 
-inicio = contenido.find('id="contrasena-generada"')
+    print("Prueba de conservación de parámetros superada.")
 
-assert inicio != -1, "No se encontró el campo de contraseña"
+    datos = {
+        "longitud": "12",
+        "mayusculas": "S",
+        "minusculas": "N",
+        "numeros": "S",
+        "simbolos": "N",
+    }
 
-inicio = contenido.find('value="', inicio) + len('value="')
+    respuesta = cliente.post("/generador", data=datos)
 
-fin = contenido.find('"', inicio)
+    contenido = respuesta.get_data(as_text=True)
 
-contrasena = contenido[inicio:fin]
+    inicio = contenido.find('id="contrasena-generada"')
 
-assert len(contrasena) == 12, "Longitud incorrecta"
+    assert inicio != -1, "No se encontró el campo de contraseña"
 
-assert any(c.isupper() for c in contrasena), "Faltan mayúsculas"
+    inicio = contenido.find('value="', inicio) + len('value="')
 
-assert any(c.isdigit() for c in contrasena), "Faltan números"
+    fin = contenido.find('"', inicio)
 
-assert all(
-    c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for c in contrasena
-), "Existen caracteres no permitidos"
+    contrasena = contenido[inicio:fin]
 
-print("Prueba de longitud y composición superada.")
+    assert len(contrasena) == 12, "Longitud incorrecta"
 
-assert (
-    respuesta.headers.get("Cache-Control") == "no-store"
-), "No se ha configurado correctamente el control de caché"
+    assert any(c.isupper() for c in contrasena), "Faltan mayúsculas"
 
-print("Prueba de control de caché superada.")
+    assert any(c.isdigit() for c in contrasena), "Faltan números"
+
+    assert all(
+        c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for c in contrasena
+    ), "Existen caracteres no permitidos"
+
+    print("Prueba de longitud y composición superada.")
+
+    assert (
+        respuesta.headers.get("Cache-Control") == "no-store"
+    ), "No se ha configurado correctamente el control de caché"
+
+    print("Prueba de control de caché superada.")
+
+    # PRUEBAS DEL FORMULARIO DE NUEVA CREDENCIAL
+
+    print("\nPruebas del formulario de nueva credencial")
+
+    respuesta = cliente.get("/credenciales/nueva")
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert "Nueva credencial" in contenido
+    assert 'name="titular"' in contenido
+    assert 'name="institucion"' in contenido
+    assert 'name="categoria"' in contenido
+    assert 'name="usuario"' in contenido
+    assert 'name="contrasena"' in contenido
+    assert 'name="sitio_web"' in contenido
+    assert 'name="observaciones"' in contenido
+
+    print("Prueba de acceso al formulario superada.")
+
+    # Prueba de envío del formulario completo
+
+    datos_credencial = {
+        "titular": "Juan Perez",
+        "institucion": "Netflix",
+        "categoria": "Entretenimiento",
+        "usuario": "usuario_prueba",
+        "contrasena": "Demo1234!",
+        "sitio_web": "Netflix",
+        "observaciones": "Cuenta personal"
+    }
+
+    respuesta = cliente.post(
+        "/credenciales/nueva",
+        data=datos_credencial
+    )
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert "Credencial almacenada correctamente." in contenido
+
+    print("Prueba de formulario completo superada.")
+
+    # Prueba de envío de campos obligatorios
+
+    datos_minimos = {
+        "titular": "Juan Perez",
+        "institucion": "Netflix",
+        "contrasena": "Demo1234!"
+    }
+
+    respuesta = cliente.post(
+        "/credenciales/nueva",
+        data=datos_minimos
+    )
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert "Credencial almacenada correctamente." in contenido
+
+    print("Prueba de campos obligatorios superada.")
+
+    # Pruebas de validación de campos obligatorios
+
+    campos_obligatorios = {
+        "titular": "Debe ingresar el titular.",
+        "institucion": "Debe ingresar la institución.",
+        "contrasena": "Debe ingresar la contraseña."
+    }
+
+    for campo, mensaje in campos_obligatorios.items():
+
+        datos_invalidos = datos_credencial.copy()
+        datos_invalidos[campo] = ""
+
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_invalidos
+        )
+
+        contenido = respuesta.get_data(as_text=True)
+
+        assert respuesta.status_code == 200
+        assert mensaje in contenido
+        assert "Credencial almacenada correctamente." not in contenido
+
+        print(f"Prueba de {campo} obligatorio superada.")
+
+    # Prueba de conservación y normalización de datos
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["titular"] = "   "
+    datos_invalidos["institucion"] = "   Netflix   "
+    datos_invalidos["categoria"] = "   Entretenimiento   "
+    datos_invalidos["usuario"] = "   usuario_prueba   "
+    datos_invalidos["sitio_web"] = "   Netflix   "
+    datos_invalidos["observaciones"] = "   Cuenta personal   "
+
+    respuesta = cliente.post(
+        "/credenciales/nueva",
+        data=datos_invalidos
+    )
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert "Debe ingresar el titular." in contenido
+
+    assert 'name="titular" value=""' in contenido
+    assert 'name="institucion" value="Netflix"' in contenido
+    assert 'name="categoria" value="Entretenimiento"' in contenido
+    assert 'name="usuario" value="usuario_prueba"' in contenido
+    assert 'name="sitio_web" value="Netflix"' in contenido
+    assert '>Cuenta personal</textarea>' in contenido
+
+    print("Prueba de conservación y normalización superada.")
+
+    # Prueba de protección de la contraseña ante errores
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["titular"] = ""
+    datos_invalidos["contrasena"] = "ClavePrueba987!"
+
+    respuesta = cliente.post(
+        "/credenciales/nueva",
+        data=datos_invalidos
+    )
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert "Debe ingresar el titular." in contenido
+    assert "ClavePrueba987!" not in contenido
+    assert 'type="password"' in contenido
+
+    print("Prueba de protección de contraseña superada.")
+
+    # Pruebas de campos con espacios y campos omitidos
+
+    for campo, mensaje in campos_obligatorios.items():
+
+        for caso in ("espacios", "omitido"):
+
+            datos_invalidos = datos_credencial.copy()
+
+            if caso == "espacios":
+                datos_invalidos[campo] = "   "
+            else:
+                del datos_invalidos[campo]
+
+            respuesta = cliente.post(
+                "/credenciales/nueva",
+                data=datos_invalidos
+            )
+
+            contenido = respuesta.get_data(as_text=True)
+
+            assert respuesta.status_code == 200
+            assert mensaje in contenido
+            assert "Credencial almacenada correctamente." not in contenido
+
+            print(f"Prueba de {campo} ({caso}) superada.")
+
+    # PRUEBAS DE ALMACENAMIENTO EN SQLITE
+
+    print("\nPruebas de almacenamiento en SQLite")
+
+    registros = base_datos.consultar_credenciales()
+
+    assert len(registros) == 2
+
+    print("Prueba de cantidad de registros superada.")
+
+    # Comprobar el registro completo
+
+    registro_completo = base_datos.consultar_credencial(1)
+
+    assert registro_completo == (
+        1,
+        "Juan Perez",
+        "Netflix",
+        "usuario_prueba",
+        "Demo1234!",
+        "Entretenimiento",
+        "Netflix",
+        "Cuenta personal"
+    )
+
+    print("Prueba de almacenamiento completo superada.")
+
+    # Comprobar el registro con campos obligatorios
+
+    registro_minimo = base_datos.consultar_credencial(2)
+
+    assert registro_minimo == (
+        2,
+        "Juan Perez",
+        "Netflix",
+        "",
+        "Demo1234!",
+        "",
+        "",
+        ""
+    )
+
+    print("Prueba de almacenamiento mínimo superada.")
+
+    # Prueba de rechazo de registros inválidos
+
+    cantidad_inicial = len(base_datos.consultar_credenciales())
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["contrasena"] = ""
+
+    respuesta = cliente.post(
+        "/credenciales/nueva",
+        data=datos_invalidos
+    )
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+
+    assert "Debe ingresar la contraseña." in contenido
+
+    cantidad_final = len(base_datos.consultar_credenciales())
+
+    assert cantidad_inicial == cantidad_final
+
+    print("Prueba de rechazo de almacenamiento inválido superada.")
+
+    # Prueba de error interno de almacenamiento
+
+    cantidad_inicial = len(base_datos.consultar_credenciales())
+
+    with patch(
+        "app.insertar_credencial",
+        side_effect=sqlite3.OperationalError(
+            "Error simulado de almacenamiento"
+        )
+    ):
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_credencial
+        )
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 500
+
+    assert "No se pudo guardar la credencial" in contenido
+
+    assert "Credencial almacenada correctamente." not in contenido
+
+    assert "Demo1234!" not in contenido
+
+    cantidad_final = len(base_datos.consultar_credenciales())
+
+    assert cantidad_inicial == cantidad_final
+
+    print("Prueba de error interno de almacenamiento superada.")
+
+    print("\nPruebas de la API del generador")
+
+    # Prueba de generación con todas las categorías
+    parametros_api = {
+        "longitud": 12,
+        "mayusculas": "S",
+        "minusculas": "S",
+        "numeros": "S",
+        "simbolos": "S"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 200
+    assert datos_api["exito"] is True
+
+    contrasena = datos_api["contrasena"]
+
+    assert len(contrasena) == 12
+    assert any(c.isupper() for c in contrasena)
+    assert any(c.islower() for c in contrasena)
+    assert any(c.isdigit() for c in contrasena)
+    assert any(c in "!@#$%&" for c in contrasena)
+
+    print("Prueba API con todas las categorías superada.")
+
+    # Prueba de generación exclusivamente numérica
+    parametros_api = {
+        "longitud": 8,
+        "mayusculas": "N",
+        "minusculas": "N",
+        "numeros": "S",
+        "simbolos": "N"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 200
+    assert datos_api["exito"] is True
+
+    contrasena = datos_api["contrasena"]
+
+    assert len(contrasena) == 8
+    assert all(c in "0123456789" for c in contrasena)
+
+    print("Prueba API exclusivamente numérica superada.")
+
+    # Prueba de longitud mínima permitida
+    parametros_api = {
+        "longitud": 4,
+        "mayusculas": "S",
+        "minusculas": "S",
+        "numeros": "S",
+        "simbolos": "S"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 200
+    assert datos_api["exito"] is True
+
+    contrasena = datos_api["contrasena"]
+
+    assert len(contrasena) == 4
+    assert any(c.isupper() for c in contrasena)
+    assert any(c.islower() for c in contrasena)
+    assert any(c.isdigit() for c in contrasena)
+    assert any(c in "!@#$%&" for c in contrasena)
+
+    print("Prueba API de longitud mínima superada.")
+
+    # Prueba de longitud máxima permitida
+    parametros_api = {
+        "longitud": 16,
+        "mayusculas": "S",
+        "minusculas": "S",
+        "numeros": "S",
+        "simbolos": "S"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 200
+    assert datos_api["exito"] is True
+
+    contrasena = datos_api["contrasena"]
+
+    assert len(contrasena) == 16
+    assert any(c.isupper() for c in contrasena)
+    assert any(c.islower() for c in contrasena)
+    assert any(c.isdigit() for c in contrasena)
+    assert any(c in "!@#$%&" for c in contrasena)
+
+    caracteres_permitidos = (
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "abcdefghijklmnopqrstuvwxyz"
+        "0123456789"
+        "!@#$%&"
+)
+
+    assert all(c in caracteres_permitidos for c in contrasena)
+
+    print("Prueba API de longitud máxima superada.")
+
+        # Pruebas de longitudes inválidas en la API
+    casos_longitud = [
+        (3, "La longitud debe estar entre 4 y 16 caracteres."),
+        (17, "La longitud debe estar entre 4 y 16 caracteres."),
+        ("12", "Debe ingresar un número entero."),
+        (12.5, "Debe ingresar un número entero."),
+        (True, "Debe ingresar un número entero.")
+    ]
+
+    for longitud_prueba, error_esperado in casos_longitud:
+
+        parametros_api = {
+            "longitud": longitud_prueba,
+            "mayusculas": "S",
+            "minusculas": "S",
+            "numeros": "S",
+            "simbolos": "S"
+        }
+
+        respuesta = cliente.post("/api/generador", json=parametros_api)
+        datos_api = respuesta.get_json()
+
+        assert respuesta.status_code == 400
+        assert datos_api["exito"] is False
+        assert datos_api["error"] == error_esperado
+        assert "contrasena" not in datos_api
+
+        print(f"Prueba API de longitud inválida ({longitud_prueba!r}) superada.")
+
+    # Prueba de longitud omitida
+    parametros_api = {
+        "mayusculas": "S",
+        "minusculas": "S",
+        "numeros": "S",
+        "simbolos": "S"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 400
+    assert datos_api["exito"] is False
+    assert datos_api["error"] == "Debe ingresar un número entero."
+    assert "contrasena" not in datos_api
+
+    print("Prueba API de longitud omitida superada.")
+
+    # Prueba sin categorías seleccionadas
+    parametros_api = {
+        "longitud": 12,
+        "mayusculas": "N",
+        "minusculas": "N",
+        "numeros": "N",
+        "simbolos": "N"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 400
+    assert datos_api["exito"] is False
+    assert datos_api["error"] == "Debe seleccionar al menos un tipo de carácter."
+    assert "contrasena" not in datos_api
+
+    print("Prueba API sin categorías superada.")
+
+    # Prueba de categoría inválida
+    parametros_api["mayusculas"] = "X"
+    parametros_api["numeros"] = "S"
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 400
+    assert datos_api["exito"] is False
+    assert datos_api["error"] == "Los tipos de caracteres seleccionados no son válidos."
+    assert "contrasena" not in datos_api
+
+    print("Prueba API de categoría inválida superada.")
+
+        # Prueba de estructura JSON incorrecta
+    respuesta = cliente.post(
+        "/api/generador",
+        json=[12, "S", "N"]
+    )
+
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 400
+    assert datos_api["exito"] is False
+    assert datos_api["error"] == "Los datos enviados no son válidos."
+    assert "contrasena" not in datos_api
+
+    print("Prueba API de estructura JSON incorrecta superada.")
+
+    # Prueba de JSON malformado
+    respuesta = cliente.post(
+        "/api/generador",
+        data="{",
+        content_type="application/json"
+    )
+
+    datos_api = respuesta.get_json()
+
+    assert respuesta.status_code == 400
+    assert datos_api["exito"] is False
+    assert datos_api["error"] == "Los datos enviados no son válidos."
+    assert "contrasena" not in datos_api
+
+    print("Prueba API de JSON malformado superada.")
+
+    # Prueba de método HTTP no permitido
+    respuesta = cliente.get("/api/generador")
+
+    assert respuesta.status_code == 405
+
+    metodos_permitidos = respuesta.headers.get("Allow", "")
+    metodos_permitidos = metodos_permitidos.split(",")
+    metodos_permitidos = [m.strip() for m in metodos_permitidos]
+
+    assert "POST" in metodos_permitidos
+    assert "GET" not in metodos_permitidos
+
+    print("Prueba API de método HTTP no permitido superada.")
+
+        # Prueba de cabeceras HTTP en respuesta exitosa
+    parametros_api = {
+        "longitud": 12,
+        "mayusculas": "S",
+        "minusculas": "S",
+        "numeros": "S",
+        "simbolos": "S"
+    }
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+
+    assert respuesta.status_code == 200
+    assert respuesta.headers.get("Content-Type") == "application/json"
+    assert respuesta.headers.get("Cache-Control") == "no-store"
+
+    print("Prueba API de cabeceras en respuesta exitosa superada.")
+
+    # Prueba de cabeceras HTTP en respuesta de error
+    parametros_api["longitud"] = 3
+
+    respuesta = cliente.post("/api/generador", json=parametros_api)
+
+    assert respuesta.status_code == 400
+    assert respuesta.headers.get("Content-Type") == "application/json"
+    assert respuesta.headers.get("Cache-Control") == "no-store"
+
+    print("Prueba API de cabeceras en respuesta de error superada.")
+
+
+    print("\nTodas las pruebas web fueron superadas correctamente.")
+
+# Restaurar la configuración original
+
+def prueba_limpieza_ante_error():
+
+    ruta_original = base_datos.RUTA_BASE_DATOS
+
+    try:
+
+        with tempfile.TemporaryDirectory() as directorio:
+
+            ruta_directorio = Path(directorio)
+
+            ruta_temporal = ruta_directorio / "aldaba_prueba.db"
+
+            with patch.object(
+                base_datos,
+                "RUTA_BASE_DATOS",
+                ruta_temporal
+            ):
+                base_datos.crear_tabla_credenciales()
+
+                assert ruta_temporal.exists()
+
+                raise AssertionError("Fallo simulado")
+
+    except AssertionError as error:
+
+        if str(error) != "Fallo simulado":
+            raise
+
+        assert base_datos.RUTA_BASE_DATOS == ruta_original
+
+        assert not ruta_directorio.exists()
+
+        print("Prueba de limpieza ante error superada.")
+
+    else:
+        raise AssertionError("No se produjo el fallo esperado.")
+
+
+
+if __name__ == "__main__":
+  
+    ruta_original = base_datos.RUTA_BASE_DATOS
+
+    with tempfile.TemporaryDirectory() as directorio:
+
+        ruta_directorio = Path(directorio)
+
+        ruta_temporal = ruta_directorio / "aldaba_prueba.db"
+
+        with patch.object(
+            base_datos,
+            "RUTA_BASE_DATOS",
+            ruta_temporal
+        ):
+            base_datos.crear_tabla_credenciales()
+
+            assert ruta_temporal.exists()
+
+            assert base_datos.RUTA_BASE_DATOS == ruta_temporal
+
+            assert ruta_temporal != ruta_original
+
+            print("Configuración temporal verificada correctamente.\n")
+
+            ejecutar_pruebas()
+
+        assert base_datos.RUTA_BASE_DATOS == ruta_original
+
+        print("Ruta original restaurada correctamente.")
+
+    assert not ruta_directorio.exists()
+
+    print("Directorio temporal eliminado correctamente.")
+
+    prueba_limpieza_ante_error()

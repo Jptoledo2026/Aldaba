@@ -559,3 +559,11 @@ button.boton {
     color: #64748b;
     cursor: not-allowed;
 }
+
+#mensaje-copia-modal.exito {
+    color: #15803d;
+}
+
+#mensaje-copia-modal.error {
+    color: #b91c1c;
+}

@@ -55,9 +55,11 @@ function abrirModalGenerador() {
 function cerrarModalGenerador() {
     const modal = document.getElementById("modal-generador");
 
-    if (modal === null) {
+    if (modal === null || !modal.open) {
         return;
     }
+
+    restablecerModalGenerador();
 
     modal.close();
 }
@@ -89,6 +91,7 @@ function cancelarPeticionGenerador() {
     }
 }
 
+
 async function generarContrasenaModal() {
     const boton = document.getElementById("generar-modal");
     const modal = document.getElementById("modal-generador");
@@ -117,6 +120,17 @@ async function generarContrasenaModal() {
     boton.disabled = true;
     boton.textContent = "Generando...";
 
+    document.getElementById("contrasena-modal").value = "";
+    document.getElementById("resultado-modal").hidden = true;
+
+    document.getElementById("error-modal").textContent = "";
+    document.getElementById("error-modal").hidden = true;
+
+    document.getElementById("mensaje-copia-modal").textContent = "";
+    document.getElementById("mensaje-copia-modal").className = "";
+
+    document.getElementById("usar-contrasena-modal").disabled = true;
+
     try {
         const respuesta = await fetch("/api/generador", {
             method: "POST",
@@ -138,16 +152,35 @@ async function generarContrasenaModal() {
         console.log("Éxito:", datos.exito);
 
         if (respuesta.ok && datos.exito === true) {
+
+            document.getElementById("contrasena-modal").value = datos.contrasena;
+
+            document.getElementById("resultado-modal").hidden = false;
+
+            document.getElementById("usar-contrasena-modal").disabled = false;
+
             console.log("Contraseña recibida correctamente.");
             console.log("Longitud recibida:", datos.contrasena.length);
+
         } else {
+            document.getElementById("error-modal").textContent = datos.error;
+
+            document.getElementById("error-modal").hidden = false;
+
             console.log("Error:", datos.error);
         }
 
     } catch (error) {
         if (error.name === "AbortError") {
             console.log("Petición cancelada.");
+
         } else if (controladorGenerador === controlador && modal.open) {
+
+            document.getElementById("error-modal").textContent =
+                "No se pudo completar la comunicación con el servidor. Por favor, intente nuevamente.";
+
+            document.getElementById("error-modal").hidden = false;
+
             console.log("No se pudo completar la petición al servidor.");
         }
 

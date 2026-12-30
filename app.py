@@ -1,27 +1,33 @@
 # ALDABA - Versión 0.4
 # Aplicación web
+import os
 import sqlite3
 
-from flask import Flask, render_template, request, make_response, jsonify
+from flask import (
+    Flask,
+    render_template,
+    request,
+    make_response,
+    jsonify,
+    redirect,
+    url_for,
+)
 from generador import construir_caracteres, generar_contrasena
 from base_datos import crear_tabla_credenciales, insertar_credencial
 
-
-
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ.get("ALDABA_SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("No se ha configurado ALDABA_SECRET_KEY.")
 
 
 @app.route("/")
 def inicio():
     return render_template("index.html")
 
-def validar_parametros_generador(
-    longitud,
-    mayusculas,
-    minusculas,
-    numeros,
-    simbolos
-):
+
+def validar_parametros_generador(longitud, mayusculas, minusculas, numeros, simbolos):
 
     try:
 
@@ -46,24 +52,14 @@ def validar_parametros_generador(
 
         return None, "Los tipos de caracteres seleccionados no son válidos."
 
-    if (
-        mayusculas == "N"
-        and minusculas == "N"
-        and numeros == "N"
-        and simbolos == "N"
-    ):
+    if mayusculas == "N" and minusculas == "N" and numeros == "N" and simbolos == "N":
 
         return None, "Debe seleccionar al menos un tipo de carácter."
 
     return longitud, None
 
-def generar_contrasena_web(
-    longitud,
-    mayusculas,
-    minusculas,
-    numeros,
-    simbolos
-):
+
+def generar_contrasena_web(longitud, mayusculas, minusculas, numeros, simbolos):
 
     (
         caracteres,
@@ -93,6 +89,7 @@ def generar_contrasena_web(
 
     return contrasena
 
+
 def respuesta_api(datos, codigo_estado):
 
     respuesta = jsonify(datos)
@@ -102,7 +99,6 @@ def respuesta_api(datos, codigo_estado):
     respuesta.headers["Cache-Control"] = "no-store"
 
     return respuesta
-
 
 
 @app.route("/generador", methods=["GET", "POST"])
@@ -125,35 +121,19 @@ def generador():
         }
 
         longitud, error = validar_parametros_generador(
-            longitud,
-            mayusculas,
-            minusculas,
-            numeros,
-            simbolos
+            longitud, mayusculas, minusculas, numeros, simbolos
         )
 
         if error is not None:
 
-            return render_template(
-                "generador.html",
-                error=error,
-                **parametros
-            )
+            return render_template("generador.html", error=error, **parametros)
 
         contrasena = generar_contrasena_web(
-            longitud,
-            mayusculas,
-            minusculas,
-            numeros,
-            simbolos
+            longitud, mayusculas, minusculas, numeros, simbolos
         )
 
         respuesta = make_response(
-            render_template(
-                "generador.html",
-                contrasena=contrasena,
-                **parametros
-            )
+            render_template("generador.html", contrasena=contrasena, **parametros)
         )
 
         respuesta.headers["Cache-Control"] = "no-store"
@@ -161,6 +141,7 @@ def generador():
         return respuesta
 
     return render_template("generador.html")
+
 
 @app.route("/api/generador", methods=["POST"])
 def api_generador():
@@ -170,11 +151,7 @@ def api_generador():
     if not isinstance(datos, dict):
 
         return respuesta_api(
-            {
-                "exito": False,
-                "error": "Los datos enviados no son válidos."
-            },
-            400
+            {"exito": False, "error": "Los datos enviados no son válidos."}, 400
         )
 
     longitud = datos.get("longitud")
@@ -186,53 +163,28 @@ def api_generador():
     if type(longitud) is not int:
 
         return respuesta_api(
-            {
-                "exito": False,
-                "error": "Debe ingresar un número entero."
-            },
-            400
+            {"exito": False, "error": "Debe ingresar un número entero."}, 400
         )
 
     longitud, error = validar_parametros_generador(
-        longitud,
-        mayusculas,
-        minusculas,
-        numeros,
-        simbolos
+        longitud, mayusculas, minusculas, numeros, simbolos
     )
 
     if error is not None:
 
-        return respuesta_api(
-            {
-                "exito": False,
-                "error": error
-            },
-            400
-        )
+        return respuesta_api({"exito": False, "error": error}, 400)
 
     contrasena = generar_contrasena_web(
-        longitud,
-        mayusculas,
-        minusculas,
-        numeros,
-        
-        simbolos
+        longitud, mayusculas, minusculas, numeros, simbolos
     )
 
-    return respuesta_api(
-        {
-            "exito": True,
-            "contrasena": contrasena
-        },
-        200
-    )
-
+    return respuesta_api({"exito": True, "contrasena": contrasena}, 200)
 
 
 @app.route("/credenciales")
 def credenciales():
     return render_template("credenciales.html")
+
 
 @app.route("/credenciales/nueva", methods=["GET", "POST"])
 def nueva_credencial():
@@ -253,32 +205,30 @@ def nueva_credencial():
             "categoria": categoria,
             "usuario": usuario,
             "sitio_web": sitio_web,
-            "observaciones": observaciones
+            "observaciones": observaciones,
         }
 
         if not titular:
             return render_template(
-                "nueva_credencial.html",
-                error="Debe ingresar el titular.",
-                datos=datos
+                "nueva_credencial.html", error="Debe ingresar el titular.", datos=datos
             )
 
         if not institucion:
             return render_template(
                 "nueva_credencial.html",
                 error="Debe ingresar la institución.",
-                datos=datos
+                datos=datos,
             )
 
         if not contrasena.strip():
             return render_template(
                 "nueva_credencial.html",
                 error="Debe ingresar la contraseña.",
-                datos=datos
+                datos=datos,
             )
-              
+
         try:
-            
+
             insertar_credencial(
                 titular=titular,
                 institucion=institucion,
@@ -286,19 +236,23 @@ def nueva_credencial():
                 contrasena=contrasena,
                 categoria=categoria,
                 sitio_web=sitio_web,
-                observaciones=observaciones
+                observaciones=observaciones,
             )
 
         except sqlite3.Error:
-            return render_template(
-                "nueva_credencial.html",
-                error="No se pudo guardar la credencial debido a un problema interno del sistema. Por favor, intente nuevamente en unos minutos. Si el problema persiste, contacte con soporte técnico.",
-                datos=datos
-            ), 500
+            return (
+                render_template(
+                    "nueva_credencial.html",
+                    error="No se pudo guardar la credencial debido a un problema interno del sistema. Por favor, intente nuevamente en unos minutos. Si el problema persiste, contacte con soporte técnico.",
+                    datos=datos,
+                ),
+                500,
+            )
 
-        return "Credencial almacenada correctamente."
+        return redirect(url_for("credenciales"), code=303)
 
     return render_template("nueva_credencial.html", datos={})
+
 
 if __name__ == "__main__":
     print("Iniciando Aldaba")

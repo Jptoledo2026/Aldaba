@@ -7,8 +7,49 @@
 <div class="bienvenida">
     <h1>Gestión de credenciales</h1>
     <p>Administra tus credenciales de acceso</p>
+</div>
 
+{% with mensajes = get_flashed_messages(with_categories=True) %}
+
+{% if mensajes %}
+
+<div class="contenedor-notificaciones">
+
+    {% for categoria, mensaje in mensajes %}
+
+    <div class="notificacion notificacion-{{ categoria }}" role="status">
+
+        <span class="notificacion-icono" aria-hidden="true">
+            {% if categoria == "success" %}
+            &#10003;
+            {% elif categoria == "error" %}
+            &#10007;
+            {% elif categoria == "warning" %}
+            &#9888;
+            {% elif categoria == "info" %}
+            &#8505;
+            {% endif %}
+        </span>
+
+        <span class="notificacion-mensaje">
+            {{ mensaje }}
+        </span>
+
+
+        <button type="button" class="notificacion-cerrar" aria-label="Cerrar notificación"
+            onclick="cerrarNotificacion(this)">
+            &times;
+        </button>
+
+
+    </div>
+
+    {% endfor %}
 
 </div>
+
+{% endif %}
+
+{% endwith %}
 
 {% endblock %}

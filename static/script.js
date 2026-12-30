@@ -342,3 +342,39 @@ function validarCategoriasContrasena(contrasena, parametros) {
 }
 
 
+function cerrarNotificacion(boton) {
+
+    const notificacion = boton.closest(".notificacion");
+
+    if (notificacion === null) {
+        return;
+    }
+
+    notificacion.remove();
+}
+
+
+function iniciarNotificaciones() {
+
+    const notificaciones = document.querySelectorAll(
+        ".notificacion-success"
+    );
+
+    notificaciones.forEach(function (notificacion) {
+
+        setTimeout(function () {
+
+            if (notificacion.isConnected) {
+                notificacion.remove();
+            }
+
+        }, 5000);
+
+    });
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    iniciarNotificaciones
+);
+

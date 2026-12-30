@@ -11,6 +11,7 @@ from flask import (
     jsonify,
     redirect,
     url_for,
+    flash,
 )
 from generador import construir_caracteres, generar_contrasena
 from base_datos import crear_tabla_credenciales, insertar_credencial
@@ -248,6 +249,7 @@ def nueva_credencial():
                 ),
                 500,
             )
+        flash("Credencial almacenada correctamente.", "success")
 
         return redirect(url_for("credenciales"), code=303)
 

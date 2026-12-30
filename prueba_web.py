@@ -7,9 +7,7 @@ import base_datos
 from app import app
 
 
-
 def ejecutar_pruebas():
-
 
     cliente = app.test_client()
 
@@ -191,33 +189,80 @@ def ejecutar_pruebas():
         "usuario": "usuario_prueba",
         "contrasena": "Demo1234!",
         "sitio_web": "Netflix",
-        "observaciones": "Cuenta personal"
+        "observaciones": "Cuenta personal",
     }
 
-    respuesta = cliente.post(
-        "/credenciales/nueva",
-        data=datos_credencial
-    )
+    respuesta = cliente.post("/credenciales/nueva", data=datos_credencial)
+
+    assert respuesta.status_code == 303
+
+    destino = respuesta.headers.get("Location")
+
+    assert destino == "/credenciales"
+
+    respuesta = cliente.get(destino)
 
     contenido = respuesta.get_data(as_text=True)
 
     assert respuesta.status_code == 200
     assert "Credencial almacenada correctamente." in contenido
 
+    assert 'class="notificacion notificacion-success"' in contenido
+
+    assert contenido.count("Credencial almacenada correctamente.") == 1
+
     print("Prueba de formulario completo superada.")
+    print("Prueba de categoría de notificación superada.")
+
+    # Prueba de consumo del mensaje flash
+
+    respuesta = cliente.get("/credenciales")
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+
+    assert "Credencial almacenada correctamente." not in contenido
+
+    assert 'class="notificacion notificacion-success"' not in contenido
+
+    print("Prueba de consumo del mensaje flash superada.")
+
+    # Prueba de actualización sin duplicación de registros
+
+    cantidad_inicial = len(base_datos.consultar_credenciales())
+
+    assert cantidad_inicial == 1
+
+    for intento in range(3):
+
+        respuesta = cliente.get("/credenciales")
+
+        assert respuesta.status_code == 200
+
+        cantidad_actual = len(base_datos.consultar_credenciales())
+
+        assert cantidad_actual == cantidad_inicial
+
+    print("Prueba de actualización sin duplicación superada.")
 
     # Prueba de envío de campos obligatorios
 
     datos_minimos = {
         "titular": "Juan Perez",
         "institucion": "Netflix",
-        "contrasena": "Demo1234!"
+        "contrasena": "Demo1234!",
     }
 
-    respuesta = cliente.post(
-        "/credenciales/nueva",
-        data=datos_minimos
-    )
+    respuesta = cliente.post("/credenciales/nueva", data=datos_minimos)
+
+    assert respuesta.status_code == 303
+
+    destino = respuesta.headers.get("Location")
+
+    assert destino == "/credenciales"
+
+    respuesta = cliente.get(destino)
 
     contenido = respuesta.get_data(as_text=True)
 
@@ -231,7 +276,7 @@ def ejecutar_pruebas():
     campos_obligatorios = {
         "titular": "Debe ingresar el titular.",
         "institucion": "Debe ingresar la institución.",
-        "contrasena": "Debe ingresar la contraseña."
+        "contrasena": "Debe ingresar la contraseña.",
     }
 
     for campo, mensaje in campos_obligatorios.items():
@@ -239,10 +284,7 @@ def ejecutar_pruebas():
         datos_invalidos = datos_credencial.copy()
         datos_invalidos[campo] = ""
 
-        respuesta = cliente.post(
-            "/credenciales/nueva",
-            data=datos_invalidos
-        )
+        respuesta = cliente.post("/credenciales/nueva", data=datos_invalidos)
 
         contenido = respuesta.get_data(as_text=True)
 
@@ -263,10 +305,7 @@ def ejecutar_pruebas():
     datos_invalidos["sitio_web"] = "   Netflix   "
     datos_invalidos["observaciones"] = "   Cuenta personal   "
 
-    respuesta = cliente.post(
-        "/credenciales/nueva",
-        data=datos_invalidos
-    )
+    respuesta = cliente.post("/credenciales/nueva", data=datos_invalidos)
 
     contenido = respuesta.get_data(as_text=True)
 
@@ -278,7 +317,7 @@ def ejecutar_pruebas():
     assert 'name="categoria" value="Entretenimiento"' in contenido
     assert 'name="usuario" value="usuario_prueba"' in contenido
     assert 'name="sitio_web" value="Netflix"' in contenido
-    assert '>Cuenta personal</textarea>' in contenido
+    assert ">Cuenta personal</textarea>" in contenido
 
     print("Prueba de conservación y normalización superada.")
 
@@ -289,10 +328,7 @@ def ejecutar_pruebas():
     datos_invalidos["titular"] = ""
     datos_invalidos["contrasena"] = "ClavePrueba987!"
 
-    respuesta = cliente.post(
-        "/credenciales/nueva",
-        data=datos_invalidos
-    )
+    respuesta = cliente.post("/credenciales/nueva", data=datos_invalidos)
 
     contenido = respuesta.get_data(as_text=True)
 
@@ -316,10 +352,7 @@ def ejecutar_pruebas():
             else:
                 del datos_invalidos[campo]
 
-            respuesta = cliente.post(
-                "/credenciales/nueva",
-                data=datos_invalidos
-            )
+            respuesta = cliente.post("/credenciales/nueva", data=datos_invalidos)
 
             contenido = respuesta.get_data(as_text=True)
 
@@ -351,7 +384,7 @@ def ejecutar_pruebas():
         "Demo1234!",
         "Entretenimiento",
         "Netflix",
-        "Cuenta personal"
+        "Cuenta personal",
     )
 
     print("Prueba de almacenamiento completo superada.")
@@ -360,16 +393,7 @@ def ejecutar_pruebas():
 
     registro_minimo = base_datos.consultar_credencial(2)
 
-    assert registro_minimo == (
-        2,
-        "Juan Perez",
-        "Netflix",
-        "",
-        "Demo1234!",
-        "",
-        "",
-        ""
-    )
+    assert registro_minimo == (2, "Juan Perez", "Netflix", "", "Demo1234!", "", "", "")
 
     print("Prueba de almacenamiento mínimo superada.")
 
@@ -381,10 +405,7 @@ def ejecutar_pruebas():
 
     datos_invalidos["contrasena"] = ""
 
-    respuesta = cliente.post(
-        "/credenciales/nueva",
-        data=datos_invalidos
-    )
+    respuesta = cliente.post("/credenciales/nueva", data=datos_invalidos)
 
     contenido = respuesta.get_data(as_text=True)
 
@@ -398,20 +419,29 @@ def ejecutar_pruebas():
 
     print("Prueba de rechazo de almacenamiento inválido superada.")
 
+    # Verificar ausencia de flash ante errores de validación
+
+    respuesta = cliente.get("/credenciales")
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+
+    assert "Credencial almacenada correctamente." not in contenido
+
+    assert 'class="notificacion notificacion-success"' not in contenido
+
+    print("Prueba de ausencia de flash ante validación superada.")
+
     # Prueba de error interno de almacenamiento
 
     cantidad_inicial = len(base_datos.consultar_credenciales())
 
     with patch(
         "app.insertar_credencial",
-        side_effect=sqlite3.OperationalError(
-            "Error simulado de almacenamiento"
-        )
+        side_effect=sqlite3.OperationalError("Error simulado de almacenamiento"),
     ):
-        respuesta = cliente.post(
-            "/credenciales/nueva",
-            data=datos_credencial
-        )
+        respuesta = cliente.post("/credenciales/nueva", data=datos_credencial)
 
     contenido = respuesta.get_data(as_text=True)
 
@@ -429,6 +459,20 @@ def ejecutar_pruebas():
 
     print("Prueba de error interno de almacenamiento superada.")
 
+    # Verificar ausencia de flash ante errores internos
+
+    respuesta = cliente.get("/credenciales")
+
+    contenido = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+
+    assert "Credencial almacenada correctamente." not in contenido
+
+    assert 'class="notificacion notificacion-success"' not in contenido
+
+    print("Prueba de ausencia de flash ante error interno superada.")
+
     print("\nPruebas de la API del generador")
 
     # Prueba de generación con todas las categorías
@@ -437,7 +481,7 @@ def ejecutar_pruebas():
         "mayusculas": "S",
         "minusculas": "S",
         "numeros": "S",
-        "simbolos": "S"
+        "simbolos": "S",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -462,7 +506,7 @@ def ejecutar_pruebas():
         "mayusculas": "N",
         "minusculas": "N",
         "numeros": "S",
-        "simbolos": "N"
+        "simbolos": "N",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -484,7 +528,7 @@ def ejecutar_pruebas():
         "mayusculas": "S",
         "minusculas": "S",
         "numeros": "S",
-        "simbolos": "S"
+        "simbolos": "S",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -509,7 +553,7 @@ def ejecutar_pruebas():
         "mayusculas": "S",
         "minusculas": "S",
         "numeros": "S",
-        "simbolos": "S"
+        "simbolos": "S",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -527,23 +571,20 @@ def ejecutar_pruebas():
     assert any(c in "!@#$%&" for c in contrasena)
 
     caracteres_permitidos = (
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        "abcdefghijklmnopqrstuvwxyz"
-        "0123456789"
-        "!@#$%&"
-)
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "abcdefghijklmnopqrstuvwxyz" "0123456789" "!@#$%&"
+    )
 
     assert all(c in caracteres_permitidos for c in contrasena)
 
     print("Prueba API de longitud máxima superada.")
 
-        # Pruebas de longitudes inválidas en la API
+    # Pruebas de longitudes inválidas en la API
     casos_longitud = [
         (3, "La longitud debe estar entre 4 y 16 caracteres."),
         (17, "La longitud debe estar entre 4 y 16 caracteres."),
         ("12", "Debe ingresar un número entero."),
         (12.5, "Debe ingresar un número entero."),
-        (True, "Debe ingresar un número entero.")
+        (True, "Debe ingresar un número entero."),
     ]
 
     for longitud_prueba, error_esperado in casos_longitud:
@@ -553,7 +594,7 @@ def ejecutar_pruebas():
             "mayusculas": "S",
             "minusculas": "S",
             "numeros": "S",
-            "simbolos": "S"
+            "simbolos": "S",
         }
 
         respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -571,7 +612,7 @@ def ejecutar_pruebas():
         "mayusculas": "S",
         "minusculas": "S",
         "numeros": "S",
-        "simbolos": "S"
+        "simbolos": "S",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -590,7 +631,7 @@ def ejecutar_pruebas():
         "mayusculas": "N",
         "minusculas": "N",
         "numeros": "N",
-        "simbolos": "N"
+        "simbolos": "N",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -617,11 +658,8 @@ def ejecutar_pruebas():
 
     print("Prueba API de categoría inválida superada.")
 
-        # Prueba de estructura JSON incorrecta
-    respuesta = cliente.post(
-        "/api/generador",
-        json=[12, "S", "N"]
-    )
+    # Prueba de estructura JSON incorrecta
+    respuesta = cliente.post("/api/generador", json=[12, "S", "N"])
 
     datos_api = respuesta.get_json()
 
@@ -634,9 +672,7 @@ def ejecutar_pruebas():
 
     # Prueba de JSON malformado
     respuesta = cliente.post(
-        "/api/generador",
-        data="{",
-        content_type="application/json"
+        "/api/generador", data="{", content_type="application/json"
     )
 
     datos_api = respuesta.get_json()
@@ -662,13 +698,13 @@ def ejecutar_pruebas():
 
     print("Prueba API de método HTTP no permitido superada.")
 
-        # Prueba de cabeceras HTTP en respuesta exitosa
+    # Prueba de cabeceras HTTP en respuesta exitosa
     parametros_api = {
         "longitud": 12,
         "mayusculas": "S",
         "minusculas": "S",
         "numeros": "S",
-        "simbolos": "S"
+        "simbolos": "S",
     }
 
     respuesta = cliente.post("/api/generador", json=parametros_api)
@@ -690,10 +726,11 @@ def ejecutar_pruebas():
 
     print("Prueba API de cabeceras en respuesta de error superada.")
 
-
     print("\nTodas las pruebas web fueron superadas correctamente.")
 
+
 # Restaurar la configuración original
+
 
 def prueba_limpieza_ante_error():
 
@@ -707,11 +744,7 @@ def prueba_limpieza_ante_error():
 
             ruta_temporal = ruta_directorio / "aldaba_prueba.db"
 
-            with patch.object(
-                base_datos,
-                "RUTA_BASE_DATOS",
-                ruta_temporal
-            ):
+            with patch.object(base_datos, "RUTA_BASE_DATOS", ruta_temporal):
                 base_datos.crear_tabla_credenciales()
 
                 assert ruta_temporal.exists()
@@ -733,9 +766,8 @@ def prueba_limpieza_ante_error():
         raise AssertionError("No se produjo el fallo esperado.")
 
 
-
 if __name__ == "__main__":
-  
+
     ruta_original = base_datos.RUTA_BASE_DATOS
 
     with tempfile.TemporaryDirectory() as directorio:
@@ -744,11 +776,7 @@ if __name__ == "__main__":
 
         ruta_temporal = ruta_directorio / "aldaba_prueba.db"
 
-        with patch.object(
-            base_datos,
-            "RUTA_BASE_DATOS",
-            ruta_temporal
-        ):
+        with patch.object(base_datos, "RUTA_BASE_DATOS", ruta_temporal):
             base_datos.crear_tabla_credenciales()
 
             assert ruta_temporal.exists()

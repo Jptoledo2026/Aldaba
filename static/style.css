@@ -677,3 +677,201 @@ button.boton {
         max-width: calc(100% - 32px);
     }
 }
+
+
+/* Encabezado de gestión de credenciales */
+
+.encabezado-credenciales {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 30px;
+    padding: 30px 40px;
+    flex-wrap: wrap;
+}
+
+.encabezado-credenciales .bienvenida {
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    width: auto;
+    text-align: left;
+}
+
+.encabezado-credenciales .boton {
+    margin-top: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.encabezado-credenciales .bienvenida h1,
+.encabezado-credenciales .bienvenida p {
+    text-align: left;
+}
+
+/* Contenedor general de credenciales */
+
+.contenedor-credenciales {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    padding: 0 40px 40px;
+}
+
+/* Diseño individual de las tarjetas */
+
+.tarjeta-credencial {
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Encabezado de la tarjeta */
+
+.tarjeta-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Icono de la institución */
+
+.tarjeta-icono {
+    width: 48px;
+    height: 48px;
+    background-color: #1e3a5f;
+    color: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+/* Información de la institución */
+
+.tarjeta-institucion {
+    min-width: 0;
+}
+
+.tarjeta-institucion h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #1e3a5f;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-institucion p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #64748b;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Cuerpo de la tarjeta */
+
+.tarjeta-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Campos individuales de la tarjeta */
+
+.tarjeta-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Etiquetas de los campos */
+
+.tarjeta-campo span {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+    text-align: left;
+}
+
+/* Valores de los campos */
+
+.tarjeta-campo p {
+    margin: 0;
+    font-size: 14px;
+    color: #1e293b;
+    font-weight: 500;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Representación visual de la contraseña */
+
+.tarjeta-contrasena {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f1f5f9;
+    padding: 10px 12px;
+    border-radius: 6px;
+    gap: 10px;
+}
+
+.tarjeta-contrasena p {
+    letter-spacing: 3px;
+    color: #1e3a5f;
+    font-size: 16px;
+}
+
+.tarjeta-contrasena .tarjeta-candado {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+/* Pie de la tarjeta */
+
+.tarjeta-pie {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Botón Ver detalle */
+
+.boton-detalle {
+    width: 100%;
+    padding: 10px 16px;
+    background-color: #f1f5f9;
+    color: #1e3a5f;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.boton-detalle:hover:not(:disabled) {
+    background-color: #e2e8f0;
+}
+
+.boton-detalle:disabled {
+    color: #64748b;
+    cursor: not-allowed;
+}

@@ -14,7 +14,11 @@ from flask import (
     flash,
 )
 from generador import construir_caracteres, generar_contrasena
-from base_datos import crear_tabla_credenciales, insertar_credencial
+from base_datos import (
+    crear_tabla_credenciales,
+    insertar_credencial,
+    consultar_resumen_credenciales,
+)
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("ALDABA_SECRET_KEY")
@@ -184,7 +188,21 @@ def api_generador():
 
 @app.route("/credenciales")
 def credenciales():
-    return render_template("credenciales.html")
+
+    try:
+        registros = consultar_resumen_credenciales()
+
+    except sqlite3.Error:
+
+        flash(
+            "No se pudieron recuperar las credenciales. "
+            "Por favor, intente nuevamente en unos minutos.",
+            "error",
+        )
+
+        return render_template("credenciales.html", credenciales=[]), 500
+
+    return render_template("credenciales.html", credenciales=registros)
 
 
 @app.route("/credenciales/nueva", methods=["GET", "POST"])

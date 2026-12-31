@@ -31,7 +31,9 @@ def crear_tabla_credenciales():
     conexion.close()
 
 
-def insertar_credencial(titular, institucion, usuario, contrasena, categoria, sitio_web, observaciones):
+def insertar_credencial(
+    titular, institucion, usuario, contrasena, categoria, sitio_web, observaciones
+):
 
     conexion = conectar_base_datos()
 
@@ -39,7 +41,8 @@ def insertar_credencial(titular, institucion, usuario, contrasena, categoria, si
 
         cursor = conexion.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO credenciales (
                 titular,
                 institucion,
@@ -50,15 +53,17 @@ def insertar_credencial(titular, institucion, usuario, contrasena, categoria, si
                 observaciones
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
-            titular,
-            institucion,
-            usuario,
-            contrasena,
-            categoria,
-            sitio_web,
-            observaciones
-        ))
+        """,
+            (
+                titular,
+                institucion,
+                usuario,
+                contrasena,
+                categoria,
+                sitio_web,
+                observaciones,
+            ),
+        )
 
         conexion.commit()
 
@@ -81,6 +86,27 @@ def consultar_credenciales():
     conexion.close()
 
     return credenciales
+
+
+def consultar_resumen_credenciales():
+
+    conexion = conectar_base_datos()
+
+    try:
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+            SELECT id, titular, institucion, categoria, usuario
+            FROM credenciales
+            ORDER BY id ASC
+        """)
+
+        credenciales = cursor.fetchall()
+
+        return credenciales
+
+    finally:
+        conexion.close()
 
 
 def consultar_credencial(id_credencial):

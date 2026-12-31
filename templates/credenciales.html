@@ -11,6 +11,7 @@
         <h1>Gestión de credenciales</h1>
         <p>Administra tus credenciales de acceso</p>
         <p>Registros recuperados: {{ credenciales | length }}</p>
+
     </div>
 
     <a href="{{ url_for('nueva_credencial') }}" class="boton">
@@ -21,31 +22,31 @@
 
 <div class="contenedor-credenciales">
 
+    {% for credencial in credenciales %}
+
     <article class="tarjeta-credencial">
 
         <div class="tarjeta-encabezado">
-
-            <div class="tarjeta-icono">
-                N
+            <div class="tarjeta-icono color-{{ obtener_color_categoria(credencial[3]) }}">
+                {{ (credencial[2] | trim)[:1] | upper }}
             </div>
 
             <div class="tarjeta-institucion">
-                <h2>Netflix</h2>
-                <p>Entretenimiento</p>
+                <h2>{{ credencial[2] }}</h2>
+                <p>{{ credencial[3] }}</p>
             </div>
-
         </div>
 
         <div class="tarjeta-cuerpo">
 
             <div class="tarjeta-campo">
                 <span>Titular</span>
-                <p>Juan Pablo</p>
+                <p>{{ credencial[1] }}</p>
             </div>
 
             <div class="tarjeta-campo">
                 <span>Usuario</span>
-                <p>usuario@ejemplo.com</p>
+                <p>{{ credencial[4] }}</p>
             </div>
 
             <div class="tarjeta-campo">
@@ -53,278 +54,21 @@
 
                 <div class="tarjeta-contrasena">
                     <p>••••••••</p>
-                    <span class="tarjeta-candado" aria-hidden="true">
-                        &#128274;
-                    </span>
+                    <span class="tarjeta-candado" aria-hidden="true">&#128274;</span>
                 </div>
-
             </div>
 
         </div>
 
         <div class="tarjeta-pie">
-
             <button type="button" class="boton-detalle" disabled>
                 Ver detalle
             </button>
-
         </div>
 
     </article>
 
-    <article class="tarjeta-credencial">
-
-        <div class="tarjeta-encabezado">
-
-            <div class="tarjeta-icono">
-                B
-            </div>
-
-            <div class="tarjeta-institucion">
-                <h2>Banco Pichincha</h2>
-                <p>Bancos</p>
-            </div>
-
-        </div>
-
-        <div class="tarjeta-cuerpo">
-
-            <div class="tarjeta-campo">
-                <span>Titular</span>
-                <p>Juan Pablo</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Usuario</span>
-                <p>jperez</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Contraseña</span>
-
-                <div class="tarjeta-contrasena">
-                    <p>••••••••</p>
-                    <span class="tarjeta-candado" aria-hidden="true">
-                        &#128274;
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="tarjeta-pie">
-
-            <button type="button" class="boton-detalle" disabled>
-                Ver detalle
-            </button>
-
-        </div>
-
-    </article>
-
-    <article class="tarjeta-credencial">
-
-        <div class="tarjeta-encabezado">
-
-            <div class="tarjeta-icono">
-                M
-            </div>
-
-            <div class="tarjeta-institucion">
-                <h2>Microsoft</h2>
-                <p>Tecnología</p>
-            </div>
-
-        </div>
-
-        <div class="tarjeta-cuerpo">
-
-            <div class="tarjeta-campo">
-                <span>Titular</span>
-                <p>Juan Pablo</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Usuario</span>
-                <p>microsoft@ejemplo.com</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Contraseña</span>
-
-                <div class="tarjeta-contrasena">
-                    <p>••••••••</p>
-                    <span class="tarjeta-candado" aria-hidden="true">
-                        &#128274;
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="tarjeta-pie">
-
-            <button type="button" class="boton-detalle" disabled>
-                Ver detalle
-            </button>
-
-        </div>
-
-    </article>
-    <article class="tarjeta-credencial">
-
-        <div class="tarjeta-encabezado">
-
-            <div class="tarjeta-icono">
-                A
-            </div>
-
-            <div class="tarjeta-institucion">
-                <h2>Amazon</h2>
-                <p>Compras</p>
-            </div>
-
-        </div>
-
-        <div class="tarjeta-cuerpo">
-
-            <div class="tarjeta-campo">
-                <span>Titular</span>
-                <p>María</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Usuario</span>
-                <p>maria@ejemplo.com</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Contraseña</span>
-
-                <div class="tarjeta-contrasena">
-                    <p>••••••••</p>
-                    <span class="tarjeta-candado" aria-hidden="true">
-                        &#128274;
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="tarjeta-pie">
-
-            <button type="button" class="boton-detalle" disabled>
-                Ver detalle
-            </button>
-
-        </div>
-
-    </article>
-
-    <article class="tarjeta-credencial">
-
-        <div class="tarjeta-encabezado">
-
-            <div class="tarjeta-icono">
-                G
-            </div>
-
-            <div class="tarjeta-institucion">
-                <h2>Gmail</h2>
-                <p>Correo electrónico</p>
-            </div>
-
-        </div>
-
-        <div class="tarjeta-cuerpo">
-
-            <div class="tarjeta-campo">
-                <span>Titular</span>
-                <p>María</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Usuario</span>
-                <p>correo@ejemplo.com</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Contraseña</span>
-
-                <div class="tarjeta-contrasena">
-                    <p>••••••••</p>
-                    <span class="tarjeta-candado" aria-hidden="true">
-                        &#128274;
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="tarjeta-pie">
-
-            <button type="button" class="boton-detalle" disabled>
-                Ver detalle
-            </button>
-
-        </div>
-
-    </article>
-
-    <article class="tarjeta-credencial">
-
-        <div class="tarjeta-encabezado">
-
-            <div class="tarjeta-icono">
-                S
-            </div>
-
-            <div class="tarjeta-institucion">
-                <h2>SRI</h2>
-                <p>Instituciones públicas</p>
-            </div>
-
-        </div>
-
-        <div class="tarjeta-cuerpo">
-
-            <div class="tarjeta-campo">
-                <span>Titular</span>
-                <p>Empresa ABC</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Usuario</span>
-                <p>usuario_tributario</p>
-            </div>
-
-            <div class="tarjeta-campo">
-                <span>Contraseña</span>
-
-                <div class="tarjeta-contrasena">
-                    <p>••••••••</p>
-                    <span class="tarjeta-candado" aria-hidden="true">
-                        &#128274;
-                    </span>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="tarjeta-pie">
-
-            <button type="button" class="boton-detalle" disabled>
-                Ver detalle
-            </button>
-
-        </div>
-
-    </article>
+    {% endfor %}
 
 </div>
 

@@ -20,7 +20,28 @@ from base_datos import (
     consultar_resumen_credenciales,
 )
 
+COLORES_CATEGORIAS = {
+    "bancos": "bancos",
+    "entretenimiento": "entretenimiento",
+    "tecnología": "tecnologia",
+    "compras": "compras",
+    "correo electrónico": "correo",
+    "instituciones públicas": "instituciones",
+    "redes sociales": "redes-sociales",
+    "educación": "educacion",
+    "trabajo": "trabajo",
+    "salud": "salud",
+}
+
+
+def obtener_color_categoria(categoria):
+    categoria = (categoria or "").strip().lower()
+
+    return COLORES_CATEGORIAS.get(categoria, "predeterminado")
+
+
 app = Flask(__name__)
+app.jinja_env.globals["obtener_color_categoria"] = obtener_color_categoria
 app.config["SECRET_KEY"] = os.environ.get("ALDABA_SECRET_KEY")
 
 if not app.config["SECRET_KEY"]:

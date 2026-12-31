@@ -875,3 +875,50 @@ button.boton {
     color: #64748b;
     cursor: not-allowed;
 }
+
+/* Colores de iconos por categoría */
+
+.tarjeta-icono.color-bancos {
+    background-color: #15803D;
+}
+
+.tarjeta-icono.color-entretenimiento {
+    background-color: #BE123C;
+}
+
+.tarjeta-icono.color-tecnologia {
+    background-color: #1D4ED8;
+}
+
+.tarjeta-icono.color-compras {
+    background-color: #C2410C;
+}
+
+.tarjeta-icono.color-correo {
+    background-color: #7C3AED;
+}
+
+.tarjeta-icono.color-instituciones {
+    background-color: #475569;
+}
+
+.tarjeta-icono.color-redes-sociales {
+    background-color: #0E7490;
+}
+
+.tarjeta-icono.color-educacion {
+    background-color: #EAB308;
+    color: #1E293B;
+}
+
+.tarjeta-icono.color-trabajo {
+    background-color: #4338CA;
+}
+
+.tarjeta-icono.color-salud {
+    background-color: #0F766E;
+}
+
+.tarjeta-icono.color-predeterminado {
+    background-color: #1E3A5F;
+}

@@ -33,15 +33,27 @@
 
             <div class="tarjeta-institucion">
                 <h2>{{ credencial[2] }}</h2>
-                <p>{{ credencial[3] }}</p>
+
+                {% if credencial[3] %}
+                    <p>{{ credencial[3] }}</p>
+                {% else %}
+                    <p class="campo-vacio">Sin categoría</p>
+                {% endif %}
+
             </div>
         </div>
 
         <div class="tarjeta-cuerpo">
 
             <div class="tarjeta-campo">
-                <span>Titular</span>
-                <p>{{ credencial[1] }}</p>
+                <span>Usuario</span>
+
+                {% if credencial[4] %}
+                    <p>{{ credencial[4] }}</p>
+                {% else %}
+                    <p class="campo-vacio">Sin usuario</p>
+                {% endif %}
+
             </div>
 
             <div class="tarjeta-campo">

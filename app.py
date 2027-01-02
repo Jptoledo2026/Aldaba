@@ -33,6 +33,12 @@ COLORES_CATEGORIAS = {
     "salud": "salud",
 }
 
+def obtener_categorias():
+    categorias = COLORES_CATEGORIAS.keys()
+    categorias = [categoria.capitalize() for categoria in categorias]
+    categorias = sorted(categorias)
+    return categorias
+
 
 def obtener_color_categoria(categoria):
     categoria = (categoria or "").strip().lower()
@@ -229,6 +235,8 @@ def credenciales():
 @app.route("/credenciales/nueva", methods=["GET", "POST"])
 def nueva_credencial():
 
+    categorias = obtener_categorias()
+
     if request.method == "POST":
 
         titular = request.form.get("titular", "").strip()
@@ -250,22 +258,31 @@ def nueva_credencial():
 
         if not titular:
             return render_template(
-                "nueva_credencial.html", error="Debe ingresar el titular.", datos=datos
+                "nueva_credencial.html", error="Debe ingresar el titular.", datos=datos,categorias=categorias,
             )
+        
 
         if not institucion:
             return render_template(
                 "nueva_credencial.html",
                 error="Debe ingresar la institución.",
-                datos=datos,
+                datos=datos, categorias=categorias,
             )
 
         if not contrasena.strip():
             return render_template(
                 "nueva_credencial.html",
                 error="Debe ingresar la contraseña.",
-                datos=datos,
+                datos=datos, categorias=categorias,
             )
+        if categoria and categoria not in categorias:
+            return render_template(
+                "nueva_credencial.html",
+                error="Debe seleccionar una categoría válida.",
+                datos=datos,
+                categorias=categorias,
+            )
+
 
         try:
 
@@ -284,7 +301,7 @@ def nueva_credencial():
                 render_template(
                     "nueva_credencial.html",
                     error="No se pudo guardar la credencial debido a un problema interno del sistema. Por favor, intente nuevamente en unos minutos. Si el problema persiste, contacte con soporte técnico.",
-                    datos=datos,
+                    datos=datos, categorias=categorias,
                 ),
                 500,
             )
@@ -292,7 +309,11 @@ def nueva_credencial():
 
         return redirect(url_for("credenciales"), code=303)
 
-    return render_template("nueva_credencial.html", datos={})
+    return render_template(
+        "nueva_credencial.html",
+        datos={},
+        categorias=categorias,
+    )
 
 
 if __name__ == "__main__":

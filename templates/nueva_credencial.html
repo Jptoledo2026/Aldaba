@@ -34,9 +34,20 @@
         </div>
 
         <div class="campo">
-            <label for="categoria">Categoría</label>
-            <input type="text" id="categoria" name="categoria" value="{{ datos.categoria }}">
-        </div>
+    <label for="categoria">Categoría</label>
+
+    <select id="categoria" name="categoria">
+        <option value="">Sin categoría</option>
+
+    {% for categoria in categorias %}
+        <option value="{{ categoria }}"
+            {% if datos.categoria == categoria %}selected{% endif %}>
+            {{ categoria }}
+        </option>
+    {% endfor %}
+
+    </select>
+</div>
 
         <h2>Datos de acceso</h2>
 

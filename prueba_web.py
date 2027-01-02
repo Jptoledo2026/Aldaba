@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import base_datos
-from app import app
+from app import app, obtener_categorias
 
 
 def ejecutar_pruebas():
@@ -161,6 +161,55 @@ def ejecutar_pruebas():
 
     print("Prueba de control de caché superada.")
 
+    # PRUEBAS DEL CATÁLOGO DE CATEGORÍAS
+
+    print("\nPruebas del catálogo de categorías")
+
+    categorias = obtener_categorias()
+
+    categorias_esperadas = [
+        "Bancos",
+        "Compras",
+        "Correo electrónico",
+        "Educación",
+        "Entretenimiento",
+        "Instituciones públicas",
+        "Redes sociales",
+        "Salud",
+        "Tecnología",
+        "Trabajo",
+    ]
+
+    # Prueba de cantidad de categorías
+
+    assert len(categorias) == 10
+
+    print("Prueba de cantidad de categorías superada.")
+
+    # Prueba de contenido del catálogo
+
+    assert set(categorias) == set(categorias_esperadas)
+
+    print("Prueba de contenido del catálogo superada.")
+
+    # Prueba de orden alfabético
+
+    assert categorias == sorted(categorias)
+
+    print("Prueba de orden alfabético superada.")
+
+    # Prueba de ausencia de duplicados
+
+    assert len(categorias) == len(set(categorias))
+
+    print("Prueba de ausencia de duplicados superada.")
+   
+   
+   
+   
+   
+   
+   
     # PRUEBAS DEL FORMULARIO DE NUEVA CREDENCIAL
 
     print("\nPruebas del formulario de nueva credencial")
@@ -179,6 +228,27 @@ def ejecutar_pruebas():
     assert 'name="observaciones"' in contenido
 
     print("Prueba de acceso al formulario superada.")
+
+    # Prueba del selector de categorías
+
+    inicio = contenido.index('<select id="categoria"')
+
+    fin = contenido.index("</select>", inicio)
+
+    selector = contenido[inicio:fin + len("</select>")]
+
+    assert selector.count("<option ") == 11
+
+    assert '<option value="">Sin categoría</option>' in selector
+
+    for categoria in categorias_esperadas:
+
+        assert f'<option value="{categoria}"' in selector
+
+    assert "selected" not in selector
+
+    print("Prueba del selector de categorías superada.")
+
 
     # Prueba de envío del formulario completo
 
@@ -294,6 +364,80 @@ def ejecutar_pruebas():
 
         print(f"Prueba de {campo} obligatorio superada.")
 
+    # Pruebas de rechazo de categorías inválidas
+
+    categorias_invalidas = [
+        "Automóviles",
+        "12345",
+        "bancos",
+    ]
+
+    for categoria_invalida in categorias_invalidas:
+
+        datos_invalidos = datos_credencial.copy()
+
+        datos_invalidos["categoria"] = categoria_invalida
+
+        with patch("app.insertar_credencial") as almacenamiento:
+
+            respuesta = cliente.post(
+                "/credenciales/nueva",
+                data=datos_invalidos
+            )
+
+            contenido = respuesta.get_data(as_text=True)
+
+            assert respuesta.status_code == 200
+
+            assert "Debe seleccionar una categoría válida." in contenido
+
+            assert almacenamiento.call_count == 0
+
+            assert "Credencial almacenada correctamente." not in contenido
+
+            assert datos_invalidos["contrasena"] not in contenido
+
+        print(f"Prueba de categoría inválida ({categoria_invalida}) superada.")
+
+    # Pruebas de aceptación de categorías válidas
+
+    casos_categorias = [
+        ("Bancos", "Bancos"),
+        ("Tecnología", "Tecnología"),
+        (" Bancos ", "Bancos"),
+        ("", ""),
+    ]
+
+    for categoria_enviada, categoria_esperada in casos_categorias:
+
+        datos_validos = datos_credencial.copy()
+
+        datos_validos["categoria"] = categoria_enviada
+
+        with patch("app.insertar_credencial") as almacenamiento:
+
+            respuesta = cliente.post(
+                "/credenciales/nueva",
+                data=datos_validos
+            )
+
+            assert respuesta.status_code == 303
+
+            assert almacenamiento.call_count == 1
+
+            assert (
+                almacenamiento.call_args.kwargs["categoria"]
+                == categoria_esperada
+            )
+
+            assert respuesta.headers.get("Location") == "/credenciales"
+
+        respuesta = cliente.get("/credenciales")
+
+        assert respuesta.status_code == 200
+
+        print(f"Prueba de categoría válida ({categoria_enviada!r}) superada.")
+
     # Prueba de conservación y normalización de datos
 
     datos_invalidos = datos_credencial.copy()
@@ -314,12 +458,207 @@ def ejecutar_pruebas():
 
     assert 'name="titular" value=""' in contenido
     assert 'name="institucion" value="Netflix"' in contenido
-    assert 'name="categoria" value="Entretenimiento"' in contenido
+    inicio = contenido.index('<option value="Entretenimiento"')
+    fin = contenido.index(">", inicio)
+    opcion = contenido[inicio:fin + 1]
+
+    assert "selected" in opcion
     assert 'name="usuario" value="usuario_prueba"' in contenido
     assert 'name="sitio_web" value="Netflix"' in contenido
     assert ">Cuenta personal</textarea>" in contenido
 
     print("Prueba de conservación y normalización superada.")
+
+        # Prueba de conservación de categoría ante ausencia de titular
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["titular"] = ""
+    datos_invalidos["institucion"] = "Banco Pichincha"
+    datos_invalidos["categoria"] = "Bancos"
+
+    with patch("app.insertar_credencial") as almacenamiento:
+
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_invalidos
+        )
+
+        contenido = respuesta.get_data(as_text=True)
+
+        assert respuesta.status_code == 200
+
+        assert "Debe ingresar el titular." in contenido
+
+        inicio = contenido.index('<option value="Bancos"')
+
+        fin = contenido.index(">", inicio)
+
+        opcion = contenido[inicio:fin + 1]
+
+        assert "selected" in opcion
+
+        assert almacenamiento.call_count == 0
+
+        assert datos_invalidos["contrasena"] not in contenido
+
+    print("Prueba de conservación de categoría ante ausencia de titular superada.")
+
+        # Prueba de conservación de categoría ante ausencia de institución
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["institucion"] = ""
+    datos_invalidos["categoria"] = "Tecnología"
+
+    with patch("app.insertar_credencial") as almacenamiento:
+
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_invalidos
+        )
+
+        contenido = respuesta.get_data(as_text=True)
+
+        assert respuesta.status_code == 200
+
+        assert "Debe ingresar la institución." in contenido
+
+        inicio = contenido.index('<option value="Tecnología"')
+
+        fin = contenido.index(">", inicio)
+
+        opcion = contenido[inicio:fin + 1]
+
+        assert "selected" in opcion
+
+        assert almacenamiento.call_count == 0
+
+        assert datos_invalidos["contrasena"] not in contenido
+
+    print("Prueba de conservación de categoría ante ausencia de institución superada.")
+
+        # Prueba de conservación de categoría ante ausencia de contraseña
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["contrasena"] = ""
+    datos_invalidos["categoria"] = "Compras"
+
+    with patch("app.insertar_credencial") as almacenamiento:
+
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_invalidos
+        )
+
+        contenido = respuesta.get_data(as_text=True)
+
+        assert respuesta.status_code == 200
+
+        assert "Debe ingresar la contraseña." in contenido
+
+        inicio = contenido.index('<option value="Compras"')
+
+        fin = contenido.index(">", inicio)
+
+        opcion = contenido[inicio:fin + 1]
+
+        assert "selected" in opcion
+
+        assert almacenamiento.call_count == 0
+
+        inicio = contenido.index('id="contrasena"')
+
+        fin = contenido.index(">", inicio)
+
+        campo_contrasena = contenido[inicio:fin + 1]
+
+        assert 'value=' not in campo_contrasena
+
+    print("Prueba de conservación de categoría ante ausencia de contraseña superada.")
+
+        # Prueba de conservación de categoría ante error interno de SQLite
+
+    datos_validos = datos_credencial.copy()
+
+    datos_validos["institucion"] = "Gmail"
+    datos_validos["categoria"] = "Correo electrónico"
+
+    with patch(
+        "app.insertar_credencial",
+        side_effect=sqlite3.OperationalError("Error simulado de SQLite")
+    ) as almacenamiento:
+
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_validos
+        )
+
+        contenido = respuesta.get_data(as_text=True)
+
+        assert respuesta.status_code == 500
+
+        assert "No se pudo guardar la credencial" in contenido
+
+        inicio = contenido.index('<option value="Correo electrónico"')
+
+        fin = contenido.index(">", inicio)
+
+        opcion = contenido[inicio:fin + 1]
+
+        assert "selected" in opcion
+
+        assert almacenamiento.call_count == 1
+
+        assert datos_validos["contrasena"] not in contenido
+
+        assert "Error simulado de SQLite" not in contenido
+
+        assert "Credencial almacenada correctamente." not in contenido
+
+    print("Prueba de conservación de categoría ante error interno de SQLite superada.")
+
+        # Prueba de restablecimiento ante una categoría inválida
+
+    datos_invalidos = datos_credencial.copy()
+
+    datos_invalidos["categoria"] = "Automóviles"
+
+    with patch("app.insertar_credencial") as almacenamiento:
+
+        respuesta = cliente.post(
+            "/credenciales/nueva",
+            data=datos_invalidos
+        )
+
+        contenido = respuesta.get_data(as_text=True)
+
+        assert respuesta.status_code == 200
+
+        assert "Debe seleccionar una categoría válida." in contenido
+
+        inicio = contenido.index('<select id="categoria"')
+
+        fin = contenido.index("</select>", inicio)
+
+        selector = contenido[inicio:fin + len("</select>")]
+
+        assert selector.count("<option ") == 11
+
+        assert '<option value="">Sin categoría</option>' in selector
+
+        assert "Automóviles" not in selector
+
+        assert "selected" not in selector
+
+        assert almacenamiento.call_count == 0
+
+        assert datos_invalidos["contrasena"] not in contenido
+
+        assert "Credencial almacenada correctamente." not in contenido
+
+    print("Prueba de restablecimiento ante categoría inválida superada.")
 
     # Prueba de protección de la contraseña ante errores
 

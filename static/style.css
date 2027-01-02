@@ -201,13 +201,13 @@ p {
     font-weight: bold;
 }
 
-.campo input {
+.campo input,
+.campo select {
     padding: 12px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 16px;
 }
-
 .categorias {
     border: 1px solid #cbd5e1;
     border-radius: 8px;
